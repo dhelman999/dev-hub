@@ -14,6 +14,7 @@ Personal content lives in a **private** companion repo:
 | AGENTS overlay | `agent\AGENTS.overlay.md` |
 | Generated memory | `generated\AGENTS.md` (gitignored; Cursor live file) |
 | Dictation vocabulary | `agent\openwhispr-dictionary.txt` (employers, recruiters, pipeline names) |
+| MIT CLI spares | `vendor\` (lavish-axi tarball + source snapshot; not the live `npx` path) |
 
 ## Behavior
 
