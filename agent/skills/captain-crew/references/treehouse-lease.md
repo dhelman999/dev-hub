@@ -4,9 +4,10 @@
 
 ## Install
 
-- Soft-checked / soft-installed by the hub Agent rebuild if that script exists
+- Soft-checked / **installed or upgraded to GitHub latest** by `Ensure-Treehouse.ps1` on Agent rebuild
 - Binary: `%LOCALAPPDATA%\treehouse\treehouse.exe` (official Windows layout)
 - Manual: `irm https://kunchenguid.github.io/treehouse/install.ps1 | iex`
+- Hub target: **v2.3.0** (upgrade from 2.1.1: squash-merge detect, skip reclaiming unlanded slots, `--root`, `--no-fetch`)
 
 ## When to lease (default: **do not**)
 
@@ -37,6 +38,10 @@ treehouse status --json
 # Release when the crewmate is done (or after merge) — use the ABSOLUTE path
 treehouse return C:\Users\<you>\.treehouse\<pool>\N\<repo>
 ```
+
+`--json` includes `path`, `lease_id`, `lease_holder`, and `leased_at`. Prefer the absolute `path` for `return`. Pass `--no-fetch` only if this turn already fetched the refs you need. `--root` / `TREEHOUSE_ROOT` relocate the pool (default `~\.treehouse\` is fine). Do not enable the Jujutsu backend unless the repo is a `jj` checkout.
+
+v2.3.0 will not reclaim a pool slot that still holds unlanded work. Squash-merged worktrees count as landed.
 
 **Windows:** `treehouse status` may print `~\.treehouse\...`. That tilde is **not** expanded. Passing it to `return` becomes a bogus relative path under the repo and fails with “not managed by treehouse.” Always use the absolute `path` from `--json`, or expand `$env:USERPROFILE` yourself.
 

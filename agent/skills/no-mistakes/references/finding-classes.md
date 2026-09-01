@@ -4,9 +4,9 @@ Mirror Kun’s gate split for the Cursor soft gate.
 
 | Class | Meaning | Agent behavior |
 |-------|---------|----------------|
-| **auto-fix** | Mechanical, low-risk, does not change product intent | Fix, re-run the relevant check, continue — no pause. **Cap: 5** auto-fix cycles per gate run (see below) |
+| **auto-fix** | Mechanical, low-risk, does not change product intent; the smallest honest remedy **corrects** the reported instance | Fix that instance, re-run the **relevant** check (changed area, not the whole repo unless that is the only recipe), continue — no pause. **Cap: 5** auto-fix cycles per gate run (see below) |
 | **no-op** | Informational; already fine | Mention in outcome summary only |
-| **ask-you** | Challenges intent, product behavior, or safety | **Stop**; quote `id`/file/description plainly; wait for approve, fix guidance, or skip |
+| **ask-you** | Challenges intent, product behavior, or safety — **or** the smallest honest remedy would **extend** the change rather than correct it | **Stop**; quote `id`/file/description plainly; wait for approve, fix guidance, or skip |
 
 ## auto-fix examples
 
@@ -17,6 +17,7 @@ Mirror Kun’s gate split for the Cursor soft gate.
 - Test mocks missing a new constructor dependency the agent introduced
 - **False-green tests** (see below) where tightening the assertion is mechanical
 - **Reinvented code** (see below) where the new helper can simply be replaced by an existing one
+- Re-adding a small amount of wrongly deleted logic **at the reported site** (routine correctness / reliability / security)
 
 ## ask-you examples
 
@@ -25,7 +26,18 @@ Mirror Kun’s gate split for the Cursor soft gate.
 - Security: secrets in diff (passwords, API tokens, private keys), auth bypass, weakening validation
 - **Personal / identifying information (PII):** see below — never auto-fix by “just commit anyway”
 - “Is this the intended behavior?” / large refactors beyond the ask
+- The smallest honest remedy would **grow the diff**: new abstraction, algorithm swap, migrating other call sites, “while we’re here” cleanup — even if that design is better
 - Risky git / mass delete: classify with skill `destructive-actions` (early scan). Tier B → ask-you style pause; Tier C → require `yes authorize permanent deletion` (not ordinary yes). Force push to default branch, repo delete, mass wipe are Tier C.
+
+## Keep auto-fix on the reported instance
+
+Mirror Kun’s review/fixer split so the 5-cycle loop cannot turn a one-line finding into a redesign.
+
+**Reviewer (classify first):** ask *would the smallest honest remedy extend this change, or only correct the reported instance?* Extend → **ask-you**. Correct the instance (including re-adding a little deleted logic) → **auto-fix**. Do not treat code shape or duplication alone as a license to rewrite the neighborhood; that is the reinvented-code scan, which still swaps the reported helper rather than inventing a third pattern.
+
+**Fixer (after auto-fix):** patch **that instance** only. Prefer a deeper one-line root cause over new machinery that handles the symptom. Apply the selected auto-fixes, then **one focused re-check of the changed area** (the failing test class, the formatter on touched files). Do not run the complete repository test or lint suite inside a review-fix cycle — gate steps 3–4 remain the full-recipe gates.
+
+**Overshoot:** if a later review pass sees the fixer changed more than the original finding required, raise **one ask-you** to revert to the minimal fix. Do not pile more repairs onto the extra code.
 
 ## ask-you: personal / identifying information (PII)
 
@@ -45,7 +57,8 @@ after user direction.
 
 This is separate from **secrets** (credentials/tokens): both are ask-you; PII is about identity/personal life, secrets are about auth/access. The same
 early skip applies to **confirmed secrets** (passwords, API tokens, private
-keys). Other ask-you classes (intent, API contract) do **not** skip §5.
+keys). Other ask-you classes (intent, API contract, remedy would extend the
+change) do **not** skip §5.
 
 ## False-green tests (always scanned)
 
@@ -76,7 +89,7 @@ Agents also fail by writing code that already exists. Every diff review must che
 
 ## Auto-fix iteration cap
 
-- **Max 5** auto-fix cycles per no-mistakes gate run (a cycle = apply fix(es) + re-run the relevant check: build/test, style, or a follow-up review pass).
+- **Max 5** auto-fix cycles per no-mistakes gate run (a cycle = apply fix(es) on the reported instance(s) + re-run the **relevant** check for the changed area: one test class, style on touched files, or a follow-up review pass — not a second full-repo suite unless that is the only project recipe).
 - If still not green after 5 cycles → **stop**, report `no-mistakes: BLOCKED` with what remains, and **ask-you** (do not keep burning tokens).
 - Distinct auto-fix items in the *same* pass can be batched into one cycle; do not count each tiny edit as its own cycle when they ship together before one re-check.
 - ask-you findings do not consume the auto-fix budget — they pause immediately.
@@ -85,6 +98,7 @@ Agents also fail by writing code that already exists. Every diff review must che
 ## Rules
 
 - Never treat an **ask-you** finding as auto-fix.
-- Never use **auto-fix** to expand scope or reinterpret the user’s goal.
+- Never use **auto-fix** to expand scope or reinterpret the user’s goal. Classify by **remedy size**: if the honest fix grows the diff, it is **ask-you**, not a bigger auto-fix.
+- Fixer stays on the **reported instance**; overshoot → ask-you to revert to the minimal fix.
 - Confirmed secrets/PII before §5 → skip the review subagent; never launch it “for completeness.”
 - Under explicit user bypass (`skip no-mistakes`), skip the checklist entirely — do not reclassify findings to sneak past.

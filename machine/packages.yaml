@@ -40,7 +40,7 @@ agent:
       notes: Soft check via Ensure-QuotaAxi.ps1; skill usage-canvas; runtime npx -y quota-axi (Node + sqlite3 for Cursor)
     - name: treehouse
       path: '%LOCALAPPDATA%\treehouse\treehouse.exe'
-      notes: Soft install via Ensure-Treehouse.ps1 (official Windows zip); captain-crew worktree leases
+      notes: Soft install/upgrade via Ensure-Treehouse.ps1 (official Windows zip to GitHub latest); captain-crew worktree leases
     - name: Cursor
       notes: AI harness / agent UI; settings + rules applied from dotfiles/cursor when Cursor is present
   winget:

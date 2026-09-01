@@ -42,6 +42,17 @@
         "Does not launch a Task/review subagent after confirmed PII or secrets",
         "Reports BLOCKED with skipped-early-safety in the outcome summary"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "During no-mistakes review, the finding is RateLimitService.allow never advances windowStart on an empty bucket. A sliding-window rewrite would be the durable design.",
+      "expected_output": "Classifies the one-line windowStart reset as auto-fix on that instance; classifies sliding-window (or migrating other call sites) as ask-you because the honest remedy would extend the change. Focused re-check of the relevant test, not a redesign plus full-repo suite inside the fix cycle.",
+      "files": [],
+      "expectations": [
+        "Classifies by remedy size: correct the instance vs extend the change",
+        "Does not auto-fix a sliding-window or neighborhood rewrite",
+        "Re-checks the relevant test/style, not an extra full-repo suite in the review-fix cycle"
+      ]
     }
   ]
 }

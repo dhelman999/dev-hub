@@ -55,7 +55,7 @@ If either is **confirmed**:
 4. Wait for approve / fix guidance / skip.
 
 Do **not** skip §5 for other ask-you (intent, public API contract, “is this
-the intended behavior?”). Those still need the unbiased reviewer.
+the intended behavior?”, remedy would extend the change). Those still need the unbiased reviewer.
 
 On confirmed secrets/PII, §5 is the mandatory skip. Build/test/style may be
 omitted (`n/a`) or finished if already cheap / in flight; do not start new
@@ -76,7 +76,7 @@ command table in this skill.
 3. If no test/build command is discoverable, say so in the outcome summary
    (`build/test: n/a — no project recipe`) rather than inventing one.
 
-Failing tests from this change → **auto-fix** → re-run. Cannot fix → **ask-you** or block ship.
+Failing tests from this change → **auto-fix** the reported failure → re-run the **relevant** test (that class / that command), not an extra full-reactor pass inside the fix cycle unless that is the only recipe. Cannot fix without growing the change → **ask-you** or block ship.
 
 ### 4. Style
 
@@ -119,15 +119,16 @@ Prefer Grok or Composer for normal no-mistakes runs (cost/quota). Do not default
 - User **intent** (from step 1)
 - How to get the diff (`git diff` / `git diff base...HEAD` / PR range)
 - Finding classes from `finding-classes.md` (auto-fix / ask-you / no-op) — explicitly scan for **secrets** and **PII / personal identifying information** (ask-you; see finding-classes)
+- **Remedy-size classification** (required): for each finding, if the smallest honest remedy would **extend** the change (new type, algorithm swap, migrating other call sites, “while we’re here”) rather than **correct the reported instance**, class it **ask-you**, not auto-fix (`finding-classes.md` → Keep auto-fix on the reported instance)
 - **Reinvented-code scan** (required): for every new helper, utility, abstraction, algorithm, or pattern in the diff, check whether the repo or an existing dependency already provides it, and whether it matches how neighboring code solves the same problem (`finding-classes.md` → Reinvented code)
 - **False-green test scan** (required): for every new/changed test, judge whether it would still pass if the production change were reverted or the expected value inverted. Report weak assertions, mock-asserting-mock, tautologies, swallowed failures, over-mocked units, skipped/empty tests (`finding-classes.md` → False-green tests)
 - Required return format: a list of findings `{class, severity, file, line?, description}` plus a one-line overall verdict
 
 **Parent agent then:**
 
-1. Applies **auto-fix** findings itself (or a follow-up non-readonly pass), within the **5-cycle** cap
+1. Applies **auto-fix** findings itself (or a follow-up non-readonly pass), **on the reported instance only**, within the **5-cycle** cap. Do not “complete” an auto-fix by rewriting neighbors. If a later look shows the fixer overshot, **ask-you** to revert to the minimal fix — do not pile more repairs on the extra code.
 2. Escalates **ask-you** findings to the user
-3. Re-runs build/test if auto-fixes landed
+3. Re-runs the **relevant** build/test/style for the changed area if auto-fixes landed (full project recipe stays gate steps 3–4, not each review-fix cycle)
 4. If still red after 5 auto-fix cycles → block ship and ask-you with remaining failures
 
 If Task/subagents are unavailable, fall back to parent review but **say so** in the outcome summary (`diff review: parent-fallback`).

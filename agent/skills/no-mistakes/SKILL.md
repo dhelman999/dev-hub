@@ -82,8 +82,8 @@ The gate always runs first (auto-fix capped at **5** cycles). Ship action is cho
 
 Load `references/finding-classes.md`.
 
-- **auto-fix** — agent fixes and continues (tests, style, mechanical); **max 5** fix/re-check cycles per gate run, then block + ask-you.
-- **ask-you** — stop, quote finding, wait for approve / fix guidance / skip (includes secrets **and** PII / personal identifying information — see `finding-classes.md`). Confirmed secrets or PII **before** §5 → skip the dedicated review subagent; emit BLOCKED; wait. Other ask-you (intent, API contract) still get §5 if it has not launched.
+- **auto-fix** — agent fixes the **reported instance** and continues (tests, style, mechanical); **max 5** focused fix/re-check cycles per gate run, then block + ask-you. If the smallest honest remedy would **grow the diff**, it is not auto-fix (`finding-classes.md` → Keep auto-fix on the reported instance).
+- **ask-you** — stop, quote finding, wait for approve / fix guidance / skip (includes secrets **and** PII / personal identifying information — see `finding-classes.md`). Also: honest fix would extend the change (new abstraction, algorithm swap, extra call sites). Confirmed secrets or PII **before** §5 → skip the dedicated review subagent; emit BLOCKED; wait. Other ask-you (intent, API contract, scope) still get §5 if it has not launched.
 - **no-op** — summary only.
 
 ## Soft gate steps

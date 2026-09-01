@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Soft treehouse check: CLI on PATH or under %LOCALAPPDATA%\treehouse; soft-install
-  via official Windows zip if missing. No hard failure.
+  or upgrade to GitHub latest via official Windows zip. No hard failure.
 #>
 [CmdletBinding()]
 param(
@@ -28,6 +28,27 @@ function Get-TreehouseExe {
     return $null
 }
 
+function Get-TreehouseLocalVersion([string]$Exe) {
+    if ([string]::IsNullOrWhiteSpace($Exe)) { return $null }
+    try {
+        $raw = & $Exe --version 2>&1 | Out-String
+        if ($raw -match 'v?(\d+\.\d+\.\d+)') { return $Matches[1] }
+    }
+    catch { }
+    return $null
+}
+
+function Test-TreehouseOlderThan([string]$LocalVersion, [string]$LatestVersion) {
+    if ([string]::IsNullOrWhiteSpace($LatestVersion)) { return $false }
+    if ([string]::IsNullOrWhiteSpace($LocalVersion)) { return $true }
+    try {
+        return ([version]$LocalVersion) -lt ([version]$LatestVersion)
+    }
+    catch {
+        return $true
+    }
+}
+
 function Install-TreehouseOfficial {
     $repo = 'kunchenguid/treehouse'
     $installDir = Join-Path $env:LOCALAPPDATA 'treehouse'
@@ -51,7 +72,8 @@ function Install-TreehouseOfficial {
         if (-not (Test-Path -LiteralPath $exeSrc)) {
             throw "treehouse.exe missing from release zip $filename"
         }
-        Move-Item -Path $exeSrc -Destination (Join-Path $installDir 'treehouse.exe') -Force
+        $dest = Join-Path $installDir 'treehouse.exe'
+        Copy-Item -Path $exeSrc -Destination $dest -Force
 
         $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
         if ($userPath -notlike "*$installDir*") {
@@ -59,7 +81,7 @@ function Install-TreehouseOfficial {
             Write-Host "Added $installDir to user PATH (restart shells to pick up)."
         }
         $env:Path = "$installDir;" + $env:Path
-        Write-Host "OK treehouse $version installed to $installDir\treehouse.exe"
+        Write-Host "OK treehouse $version installed to $dest"
     }
     finally {
         Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue
@@ -69,14 +91,38 @@ function Install-TreehouseOfficial {
 Write-Step 'treehouse (optional / soft)'
 
 $exe = Get-TreehouseExe
-if (-not $exe -and -not $SkipInstall) {
+$localVersion = Get-TreehouseLocalVersion $exe
+$latestVersion = $null
+
+if (-not $SkipInstall) {
     try {
-        Install-TreehouseOfficial
-        $exe = Get-TreehouseExe
+        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/kunchenguid/treehouse/releases/latest'
+        $latestVersion = ($release.tag_name).TrimStart('v')
     }
     catch {
-        Write-Warning "treehouse soft-install failed: $($_.Exception.Message)"
-        Write-Host '  Manual: irm https://kunchenguid.github.io/treehouse/install.ps1 | iex'
+        Write-Warning "Could not read GitHub latest treehouse release: $($_.Exception.Message)"
+    }
+
+    $needsInstall = -not $exe
+    $needsUpgrade = (-not $needsInstall) -and (Test-TreehouseOlderThan $localVersion $latestVersion)
+
+    if ($needsInstall -or $needsUpgrade) {
+        if ($needsUpgrade) {
+            $from = if ($localVersion) { "v$localVersion" } else { 'unknown' }
+            Write-Host "Upgrading treehouse $from -> v$latestVersion"
+        }
+        try {
+            Install-TreehouseOfficial
+            $exe = Get-TreehouseExe
+            $localVersion = Get-TreehouseLocalVersion $exe
+        }
+        catch {
+            Write-Warning "treehouse soft-install failed: $($_.Exception.Message)"
+            Write-Host '  Manual: irm https://kunchenguid.github.io/treehouse/install.ps1 | iex'
+        }
+    }
+    elseif ($exe -and $latestVersion) {
+        Write-Host "treehouse already at latest (v$localVersion)"
     }
 }
 
@@ -87,12 +133,17 @@ if (-not $exe) {
 }
 
 Write-Host "OK treehouse: $exe"
-try {
-    $ver = & $exe --version 2>&1 | Out-String
-    Write-Host ($ver.Trim())
+if ($localVersion) {
+    Write-Host "v$localVersion"
 }
-catch {
-    Write-Host '(version flag unavailable; binary present)'
+else {
+    try {
+        $ver = & $exe --version 2>&1 | Out-String
+        Write-Host ($ver.Trim())
+    }
+    catch {
+        Write-Host '(version flag unavailable; binary present)'
+    }
 }
 
 Write-Host 'Agents: treehouse get --lease [--json] [--lease-holder <label>] ; treehouse return <path>'

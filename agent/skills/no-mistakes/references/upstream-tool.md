@@ -15,6 +15,7 @@ PR → CI). Agents drive it via `no-mistakes axi …` (TOON output). Official sk
 
 - Needs a configured pipeline agent (`claude`, `codex`, `opencode`, etc.)
 - Phase 2 backlog item; Cursor soft gate covers the discipline without the daemon
+- Review/fixer **scope** (smallest honest remedy; reported instance only) is already mirrored in this skill’s `finding-classes.md` — do not install the binary just for that
 
 ## When ready to install
 
