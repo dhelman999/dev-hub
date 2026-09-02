@@ -14,6 +14,8 @@ description: >-
 
 Does **not** replace skill `no-mistakes` (build/test/review/ship posture). This skill only answers: **may we destroy or rewrite history?**
 
+Cursor user hook `beforeShellExecution` (`~\.cursor\hooks.json`, copied from the hub on Agent apply) is a **shell backstop**: it denies force-push to `main`/`master`/`develop` and recursive deletes of the profile, `C:\Projects`, or a clone root. Chat still needs this skill’s Tier C phrase; the hook does not grant permission.
+
 When in doubt: A vs B → **B**; B vs C → **C**.
 
 ## Confirm phrase (Tier C only)

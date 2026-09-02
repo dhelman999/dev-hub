@@ -42,6 +42,8 @@
 | `~\.claude\CLAUDE.md` | same hardlink |
 | `~\.claude\AGENTS.md` | same hardlink |
 | `~\.cursor\rules\*.mdc` | copied from `dotfiles\cursor\rules\` |
+| `~\.cursor\commands\*.md` | copied from `dotfiles\cursor\commands\` |
+| `~\.cursor\hooks.json` and `~\.cursor\hooks\` | copied from `dotfiles\cursor\hooks.json` and `dotfiles\cursor\hooks\` |
 
 When `dev-hub-personal` is present, each personal skill **without** `hide-from-catalog: true` is an **extra** junction:
 

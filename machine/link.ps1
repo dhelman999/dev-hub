@@ -274,6 +274,25 @@ function Link-Agent {
             Write-Host "Copied Cursor command -> $dst"
         }
     }
+
+    $hooksJsonSrc = Join-Path $HubRoot 'dotfiles\cursor\hooks.json'
+    $hooksJsonDst = Join-Path $env:USERPROFILE '.cursor\hooks.json'
+    $hooksDirSrc = Join-Path $HubRoot 'dotfiles\cursor\hooks'
+    $hooksDirDst = Join-Path $env:USERPROFILE '.cursor\hooks'
+    if (Test-Path -LiteralPath $hooksJsonSrc) {
+        Write-Step 'Cursor user hooks'
+        Ensure-Dir (Split-Path -Parent $hooksJsonDst)
+        Copy-Item -LiteralPath $hooksJsonSrc -Destination $hooksJsonDst -Force
+        Write-Host "Copied Cursor hooks.json -> $hooksJsonDst"
+        if (Test-Path -LiteralPath $hooksDirSrc) {
+            Ensure-Dir $hooksDirDst
+            Get-ChildItem -LiteralPath $hooksDirSrc -File | ForEach-Object {
+                $dst = Join-Path $hooksDirDst $_.Name
+                Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
+                Write-Host "Copied Cursor hook script -> $dst"
+            }
+        }
+    }
 }
 
 function Link-Dev {

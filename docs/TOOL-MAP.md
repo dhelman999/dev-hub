@@ -31,6 +31,8 @@ Workflow writeup: https://blog.bytebytego.com/p/an-ex-meta-l8s-agentic-engineeri
 | (no Kun equivalent) | Skills `production-planning` / `prd` / `spec` / tickets (**live**, opt-in slash only) |
 | lavish-axi | Skill `lavish` + `Ensure-Lavish.ps1` (**live**); [kunchenguid/lavish-axi](https://github.com/kunchenguid/lavish-axi) via `npx -y lavish-axi` |
 | quota-axi / usage canvas | Skill `usage-canvas` + `/usage` + `Ensure-QuotaAxi.ps1` (**live**); [kunchenguid/quota-axi](https://github.com/kunchenguid/quota-axi) |
+| (no Kun equivalent) | Skill `model-leaderboard` + `/models` (**live** search each invoke) |
+| (no Kun equivalent) | Skill `rules-check-drift` + `/rules-check-drift` (**live**, advisory); Cursor `hooks.json` force-push / mass-rm backstop |
 | treehouse | `Ensure-Treehouse.ps1` (**live**, upgrades to GitHub latest); [kunchenguid/treehouse](https://github.com/kunchenguid/treehouse) |
 | no-mistakes | Soft gate skill **live**; Go binary deferred ([kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes)) |
 | gnhf | Phase 4 — deferred |

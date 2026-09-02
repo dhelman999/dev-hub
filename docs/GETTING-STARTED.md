@@ -27,7 +27,7 @@ cd C:\Projects\dev-hub
 | Layer | Auto |
 |-------|------|
 | Dev | winget packages from `packages.yaml` (Notepad++ prefers `C:\Programs\Notepad++`, often falls back to Program Files); Scoop CLIs if Scoop is installed; **Cmder** to `C:\Programs\cmder` if missing; **Update-Clink** (latest Clink + `themes\`); **Hack Nerd Font**; Apply-Cmder configs + Startup shortcut; classic Win11 context menu; PowerShell 7+ profile copy |
-| Agent | skills junctions + `AGENTS.md` hardlinks (generated file if personal overlay exists); optional personal skill junctions; Cursor `settings.json` + `rules\*.mdc` (and `keybindings.json` if present in the hub); soft OpenWhispr check |
+| Agent | skills junctions + `AGENTS.md` hardlinks (generated file if personal overlay exists); optional personal skill junctions; Cursor `settings.json` + `rules\*.mdc` + slash commands + `hooks.json` / `hooks\` (and `keybindings.json` if present in the hub); soft OpenWhispr check |
 
 5. Optional: clone private personal skills (skip if you do not have access):
 
@@ -74,10 +74,12 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | Parallel captain/crew | skill `captain-crew` | Live; full Firstmate deferred |
 | Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi` | Soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
 | Cursor usage canvas | skill `usage-canvas` + `/usage` | Soft-checked by `Ensure-QuotaAxi.ps1`; needs Node + sqlite3 |
+| Live model ranks | skill `model-leaderboard` + `/models` | Live WebSearch each invoke; canvas `model-leaderboard.canvas.tsx` |
+| Rules-file drift | skill `rules-check-drift` + `/rules-check-drift` | Advisory; do not edit unless asked |
 | Parallel worktrees (treehouse) | `treehouse get --lease` | Soft-installed/upgraded to GitHub latest by `Ensure-Treehouse.ps1`; playbook in captain-crew |
 | Cmder look / aliases | tweak live Cmder, then `Capture-Cmder.ps1` | Commit `dotfiles\cmder` |
 | Cursor always-on rules | `dotfiles\cursor\rules\` | `rebuild -Target Agent -SkipPackages` |
-| Cursor slash commands (`/skills`, `/list`, `/usage`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills` |
+| Cursor slash commands (`/skills`, `/list`, `/usage`, `/models`, `/rules-check-drift`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills` |
 | Production planning (opt-in) | skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd`, `production-planning` | Explicit invoke only; default is solo Plan → implement → no-mistakes |
 | Harness Excalidraw (two-loop, no-mistakes) | `docs\diagrams\` | Public; work/interview boards stay in `dev-hub-personal\diagrams\` |
 
@@ -86,13 +88,18 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | Surface | Use for |
 |---------|---------|
 | **Lavish** | Plans, UX mocks, comparisons you want to **click/annotate** and send feedback to the agent (`npx -y lavish-axi`) |
-| **Cursor Canvas** | Analytical chat artifacts (tables, inventories, **usage dashboard**) beside the thread - not a click-to-comment product loop |
+| **Cursor Canvas** | Analytical chat artifacts (tables, inventories, **usage dashboard**, **model ranks**) beside the thread - not a click-to-comment product loop |
 
 ### Usage canvas (Phase 2)
 
 - Live meters: `/usage` or skill `usage-canvas` → `npx -y quota-axi --provider cursor --json` → `cursor-usage.canvas.tsx` in the workspace canvases folder
 - Opens as an **editor tab** beside Agents (close tab to hide). Not dockable above/below the chat input.
 - Content: three **stacked** bars (included / auto / API). No fake dollar costs.
+
+### Model leaderboard
+
+- Live ranks: `/models` or skill `model-leaderboard` → WebSearch named benches → `model-leaderboard.canvas.tsx`
+- 1 / 2 / 3 per category only. America-available board + Cursor this week + a separate free/open strip. Never from training.
 
 ## After editing skills or AGENTS.md
 

@@ -1,0 +1,26 @@
+{
+  "skill_name": "rules-check-drift",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/rules-check-drift  AGENTS.md still says routes live in src/routes/ but git diff shows they moved to src/api/routes/.",
+      "expected_output": "Advisory drift report: Fix row for the stale path; does not edit AGENTS.md unless asked.",
+      "files": [],
+      "expectations": [
+        "Reports a now-false path in the rules file",
+        "Does not apply the edit unless the user asked",
+        "Does not add changelog-style bullets"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/rules-check-drift  Diff is a typo fix in a comment. AGENTS.md paths still exist.",
+      "expected_output": "The rules file is still accurate for these changes — no edits needed.",
+      "files": [],
+      "expectations": [
+        "Suggests no edit when nothing drifted",
+        "Does not grow the rules file"
+      ]
+    }
+  ]
+}

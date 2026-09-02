@@ -30,6 +30,8 @@ Captain + crew model (Kun Chen L8 workflow), adapted for Windows + Cursor. Detai
 | npx skills commands, security policy, hub skill list | `references/skills-policy.md` |
 | Phase 2+ backlog (lavish, quota, treehouse, firstmate, …) | `references/phase2-backlog.md` |
 | Cursor usage / quota canvas | Skill `usage-canvas` (`/usage`) |
+| Live model ranks (1–3 / category) | Skill `model-leaderboard` (`/models`) |
+| Stale AGENTS.md / CLAUDE.md check | Skill `rules-check-drift` (`/rules-check-drift`; advisory) |
 | Parallel worktree leases | Skill `captain-crew` → `references/treehouse-lease.md` |
 | Cost / cache / retrieval / model phases | Skill `context-engineering` |
 | Look up vs assume (risk-based RAG) | Skill `grounding` |
@@ -72,6 +74,8 @@ Any change to the machine/agent harness must be hub-backed so `bootstrap` / `reb
 - Skills junctions: `~\.cursor\skills`, `~\.claude\skills`, `~\.agents\skills` → `dev-hub\agent\skills`
 - Memory: `~\AGENTS.md` hard-linked to `dev-hub-personal\generated\AGENTS.md` when overlay exists, else public `agent\AGENTS.md`
 - Cursor rules: `dotfiles\cursor\rules\*.mdc` → `~\.cursor\rules\` on Agent apply
+- Cursor slash commands: `dotfiles\cursor\commands\*.md` → `~\.cursor\commands\`
+- Cursor user hooks: `dotfiles\cursor\hooks.json` + `hooks\` → `~\.cursor\` (force-push / mass-rm backstop; chat still uses skill `destructive-actions`)
 - Voice: OpenWhispr soft-checked (manual install if missing); checklist in `agent\OPENWHISPR-SETUP.md`
 - Terminal: Cmder via `Install-Cmder.ps1` + configs in `dotfiles\cmder`; `Update-Clink.ps1` on that path (not on `-SkipPackages`); Hack Nerd Font + classic context menu on Dev apply
 - Do **not** `npx skills add … --all` or install unevaluated “magic” skill packs

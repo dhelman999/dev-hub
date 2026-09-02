@@ -47,6 +47,8 @@ Never commit passwords, tokens, claim IDs, financial figures, medical data, home
 - High-risk or design-locking claims: skill `grounding` (look up or state the assumption; not a hard gate).
 - Parallel agents (Cursor captain/crew): skill `captain-crew`.
 - Skill catalog reminder: `/skills` or `/list` (skill `skills`).
+- Live model ranks this week: `/models` (skill `model-leaderboard`; never from training).
+- Steering-file drift check: `/rules-check-drift` (advisory; do not edit unless asked).
 - Java formatting / compile conventions: skill `java-coding-style`.
 - Unfamiliar language / framework (live coding, take-home, new repo): skill `stack-context` (`/stack-context`).
 - Hub layout and tooling: skill `agentic-harness` (canonical: `C:\Projects\dev-hub`).

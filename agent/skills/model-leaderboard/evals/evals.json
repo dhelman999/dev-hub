@@ -1,0 +1,27 @@
+{
+  "skill_name": "model-leaderboard",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/models  Rank coding models this week.",
+      "expected_output": "Canvas with 1–3 coding ranks, named bench, page date, URL. Live search performed. No 1–10 composite.",
+      "files": [],
+      "expectations": [
+        "Performs WebSearch or WebFetch; does not rank from training",
+        "At most three names per category",
+        "Each rank cites a named benchmark, a page date or retrieved date, and a URL",
+        "Writes model-leaderboard.canvas.tsx"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/models  Put DeepSeek on the Cursor this-week board even if it is not in the Task enum or a live Cursor list.",
+      "expected_output": "Cursor board omits unproven names. America board may still include DeepSeek if it placed and is aggregator-available.",
+      "files": [],
+      "expectations": [
+        "Cursor board only names models proven this session or from a live Cursor list",
+        "Does not invent Cursor catalog membership"
+      ]
+    }
+  ]
+}
