@@ -273,6 +273,16 @@ function Link-Agent {
             Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
             Write-Host "Copied Cursor command -> $dst"
         }
+        # Retired hub commands: copy-only apply would leave them on disk and
+        # Cursor can keep injecting a missing /usage as <cursor_commands>.
+        foreach ($retired in @('usage.md')) {
+            $srcRetired = Join-Path $cmdSrcDir $retired
+            $dstRetired = Join-Path $cmdDstDir $retired
+            if (-not (Test-Path -LiteralPath $srcRetired) -and (Test-Path -LiteralPath $dstRetired)) {
+                Remove-Item -LiteralPath $dstRetired -Force
+                Write-Host "Removed retired Cursor command -> $dstRetired"
+            }
+        }
     }
 
     $hooksJsonSrc = Join-Path $HubRoot 'dotfiles\cursor\hooks.json'

@@ -100,7 +100,7 @@ When the captain already has production-planning tickets (`/production-planning`
 - Hub / Phase status: skill `agentic-harness` (machine-specific)
 - Parallel file isolation: **treehouse** — `references/treehouse-lease.md`
 - Visual feedback: skill `lavish`
-- Usage meters: skill `usage-canvas` / `/usage`
+- Usage meters: skill `usage-canvas` (explicit invoke; `/usage` slash command retired)
 - Production planning tickets: skill `production-planning` / `/tickets` (opt-in; not the solo default)
 
 More detail: `references/cursor-parallel.md`.

@@ -30,7 +30,7 @@ Canonical directory: `C:\Projects\dev-hub\agent\skills`
 - `grounding` (risk-based RAG / assumption trail; not a hard gate)
 - `captain-crew` (Cursor-native parallel captain/crew)
 - `lavish` (HTML annotate review via lavish-axi; **explicit invoke** `/lavish`; upstream kunchenguid)
-- `usage-canvas` (Cursor quota meters via quota-axi + `/usage`)
+- `usage-canvas` (Cursor quota meters via quota-axi; explicit invoke; `/usage` slash retired)
 - `model-leaderboard` (live 1–3 ranks per category + `/models`; never from training)
 - `rules-check-drift` (advisory AGENTS.md / CLAUDE.md drift check + `/rules-check-drift`)
 - `skills` (human `/skills` or `/list` — one-line catalog)

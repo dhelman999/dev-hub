@@ -84,4 +84,4 @@ else {
 }
 
 Write-Host 'Usage: npx -y quota-axi --provider cursor --json'
-Write-Host 'Docs: skill usage-canvas; /usage; GETTING-STARTED (usage canvas)'
+Write-Host 'Docs: skill usage-canvas; GETTING-STARTED (usage canvas)'

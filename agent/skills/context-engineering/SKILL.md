@@ -71,7 +71,7 @@ Anti-patterns: whole-repo `@` dumps, reading every matcher “just in case,” e
 
 **(Cursor Pro+)** Exact cost-per-solved-task is usually unavailable. Prefer:
 
-- Quota / usage windows (skill `usage-canvas` / `/usage` when available)
+- Quota / usage windows (skill `usage-canvas` when the user asks)
 - Qualitative labels: phase, model, rough scope (files touched)
 
 Do **not** invent dollar figures. Workplace API workloads can log real tokens later.

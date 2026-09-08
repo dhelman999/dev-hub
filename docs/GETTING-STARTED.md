@@ -73,13 +73,13 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | Risk-based RAG / assumptions | skill `grounding` | Live under `agent\skills\` |
 | Parallel captain/crew | skill `captain-crew` | Live; full Firstmate deferred |
 | Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi` | Explicit invoke (`/lavish`); soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
-| Cursor usage canvas | skill `usage-canvas` + `/usage` | Soft-checked by `Ensure-QuotaAxi.ps1`; needs Node + sqlite3 |
+| Cursor usage canvas | skill `usage-canvas` | Soft-checked by `Ensure-QuotaAxi.ps1`; needs Node + sqlite3. Ask in chat. `/usage` slash command retired (Cursor leaked it into later turns). |
 | Live model ranks | skill `model-leaderboard` + `/models` | Live WebSearch each invoke; canvas `model-leaderboard.canvas.tsx` |
 | Rules-file drift | skill `rules-check-drift` + `/rules-check-drift` | Advisory; do not edit unless asked |
 | Parallel worktrees (treehouse) | `treehouse get --lease` | Soft-installed/upgraded to GitHub latest by `Ensure-Treehouse.ps1`; playbook in captain-crew |
 | Cmder look / aliases | tweak live Cmder, then `Capture-Cmder.ps1` | Commit `dotfiles\cmder` |
 | Cursor always-on rules | `dotfiles\cursor\rules\` | `rebuild -Target Agent -SkipPackages` |
-| Cursor slash commands (`/skills`, `/list`, `/usage`, `/models`, `/rules-check-drift`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills` |
+| Cursor slash commands (`/skills`, `/list`, `/models`, `/rules-check-drift`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills`. Do not re-add `/usage`. |
 | Production planning (opt-in) | skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd`, `production-planning` | Explicit invoke only; default is solo Plan → implement → no-mistakes |
 | Harness Excalidraw (two-loop, no-mistakes) | `docs\diagrams\` | Public; work/interview boards stay in `dev-hub-personal\diagrams\` |
 
@@ -92,9 +92,10 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 
 ### Usage canvas (Phase 2)
 
-- Live meters: `/usage` or skill `usage-canvas` → `npx -y quota-axi --provider cursor --json` → `cursor-usage.canvas.tsx` in the workspace canvases folder
+- Live meters: ask for usage / skill `usage-canvas` → `npx -y quota-axi --provider cursor --json` → `cursor-usage.canvas.tsx` in the workspace canvases folder
 - Opens as an **editor tab** beside Agents (close tab to hide). Not dockable above/below the chat input.
 - Content: three **stacked** bars (included / auto / API). No fake dollar costs.
+- The `/usage` slash command is **retired**. Cursor was stuffing its body into later turns (and new chats after quit) as a hidden `<cursor_commands>` block. That is a [product leak](https://forum.cursor.com/t/slash-commands-silently-re-inject-text-from-previous-invocations-into-new-chats/160125), not a hub feature. Meters still work if you ask in chat. `/models` can leak the same way if it starts doing so.
 
 ### Model leaderboard
 

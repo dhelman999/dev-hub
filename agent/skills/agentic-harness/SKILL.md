@@ -29,7 +29,7 @@ Captain + crew model (Kun Chen L8 workflow), adapted for Windows + Cursor. Detai
 | OpenWhispr install / hotkey / local models | `references/voice-openwhispr.md` |
 | npx skills commands, security policy, hub skill list | `references/skills-policy.md` |
 | Phase 2+ backlog (lavish, quota, treehouse, firstmate, …) | `references/phase2-backlog.md` |
-| Cursor usage / quota canvas | Skill `usage-canvas` (`/usage`) |
+| Cursor usage / quota canvas | Skill `usage-canvas` (ask in chat; `/usage` slash retired) |
 | Live model ranks (1–3 / category) | Skill `model-leaderboard` (`/models`) |
 | Stale AGENTS.md / CLAUDE.md check | Skill `rules-check-drift` (`/rules-check-drift`; advisory) |
 | Parallel worktree leases | Skill `captain-crew` → `references/treehouse-lease.md` |

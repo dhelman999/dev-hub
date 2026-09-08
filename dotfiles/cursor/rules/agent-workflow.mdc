@@ -26,7 +26,7 @@ A handoff, comparison, or analysis is not a harness change. Skill `agent-workflo
 
 ## Lavish (explicit invoke)
 
-Do **not** start `lavish-axi`, a browser review session, or a poll because the answer is a plan, comparison, table, or diagram. Run Lavish only if they said `/lavish`, "lavish", "annotate", or "open the review loop". Same gate as production-planning (`disable-model-invocation`). Canvas (`/usage`, `/models`) stays on those commands.
+Do **not** start `lavish-axi`, a browser review session, or a poll because the answer is a plan, comparison, table, or diagram. Run Lavish only if they said `/lavish`, "lavish", "annotate", or "open the review loop". Same gate as production-planning (`disable-model-invocation`). Usage canvas: skill **`usage-canvas`** when they ask (no `/usage` slash command). `/models` stays a command until it leaks the same way.
 
 ## Context and models
 
@@ -50,7 +50,7 @@ When they **are** invoked: follow skill `prd` GATE phases (stop after each quest
 
 When the user wants multiple agents or Firstmate-like orchestration, follow skill **`captain-crew`** (Cursor Plan / multitask / Task tool). Do not install full Firstmate unless they explicitly leave Cursor as the primary harness. Durable sprint tickets come from production-planning (`/tickets`); do not invent a PRD mid-solo-task.
 
-Cursor quota meters: skill **`usage-canvas`** or `/usage`. Live model ranks: skill **`model-leaderboard`** or `/models`. Steering-file drift: skill **`rules-check-drift`** or `/rules-check-drift` (advisory; do not edit unless asked).
+Cursor quota meters: skill **`usage-canvas`** when they ask (no `/usage` slash). Live model ranks: skill **`model-leaderboard`** or `/models`. Steering-file drift: skill **`rules-check-drift`** or `/rules-check-drift` (advisory; do not edit unless asked).
 
 ## Reproducible harness (when the work *is* harness work)
 

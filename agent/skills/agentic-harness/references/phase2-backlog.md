@@ -8,7 +8,7 @@ Document only for deferred installs — Phase 0–3 items below marked **Live** 
 | grounding (skill) | **Live** | Risk-based RAG; assumption trail if unverified |
 | captain-crew (skill) | **Live** | Cursor-native Firstmate bridge |
 | lavish / lavish-axi | **Live** (Phase 1) | Interactive HTML annotate + agent feedback; `Ensure-Lavish.ps1` |
-| quota-axi + usage canvas | **Live** (Phase 2) | `Ensure-QuotaAxi.ps1`, skill `usage-canvas`, `/usage`; editor-tab canvas, stacked meters |
+| quota-axi + usage canvas | **Live** (Phase 2) | `Ensure-QuotaAxi.ps1`, skill `usage-canvas` (explicit invoke; `/usage` command retired — Cursor re-injected it); editor-tab canvas, stacked meters |
 | treehouse | Phase 3 — **Live** | `Ensure-Treehouse.ps1` (install **or upgrade** to GitHub latest); captain-crew `treehouse-lease.md`; `%LOCALAPPDATA%\treehouse` |
 | no-mistakes (Go binary) | Soft gate skill first | Full git-proxy gate later; Cursor skill: `no-mistakes` |
 | firstmate (full distro) | Phase 4 — deferred | Needs non-Cursor harness + mux backends; use `captain-crew` instead |

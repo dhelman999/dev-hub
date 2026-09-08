@@ -12,7 +12,7 @@ Write `cursor-usage.canvas.tsx` with:
 - `UsageBar` props: `total={100}`, `segments={[{ id, value: percentUsed, color }]}`
 - Labels: pass `<Text style={{ fontSize: 16, fontWeight: 600 }}>` for both `topLeftLabel` and `topRightLabel` (not plain strings — default UsageBar labels are too small for a full editor tab)
 - Prefer a modest `maxWidth` (~520) so bars stay readable in the editor tab
-- Footer `Text`: generatedAt + resetsAt (ISO fine) + “Close tab to hide · /usage to refresh”
+- Footer `Text`: generatedAt + resetsAt (ISO fine) + “Close tab to hide · ask for usage to refresh”
 - On error: `Callout tone="danger"` with the CLI error string; omit fake meters
 
 ## Color helper
