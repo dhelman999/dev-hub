@@ -72,7 +72,7 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | Context / cost playbook | skill `context-engineering` | Live under `agent\skills\` |
 | Risk-based RAG / assumptions | skill `grounding` | Live under `agent\skills\` |
 | Parallel captain/crew | skill `captain-crew` | Live; full Firstmate deferred |
-| Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi` | Soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
+| Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi` | Explicit invoke (`/lavish`); soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
 | Cursor usage canvas | skill `usage-canvas` + `/usage` | Soft-checked by `Ensure-QuotaAxi.ps1`; needs Node + sqlite3 |
 | Live model ranks | skill `model-leaderboard` + `/models` | Live WebSearch each invoke; canvas `model-leaderboard.canvas.tsx` |
 | Rules-file drift | skill `rules-check-drift` + `/rules-check-drift` | Advisory; do not edit unless asked |
@@ -87,7 +87,7 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 
 | Surface | Use for |
 |---------|---------|
-| **Lavish** | Plans, UX mocks, comparisons you want to **click/annotate** and send feedback to the agent (`npx -y lavish-axi`) |
+| **Lavish** | Click-to-comment HTML **when you ask** (`/lavish`, annotate, review loop). Do not auto-start because a reply is a plan or comparison. |
 | **Cursor Canvas** | Analytical chat artifacts (tables, inventories, **usage dashboard**, **model ranks**) beside the thread - not a click-to-comment product loop |
 
 ### Usage canvas (Phase 2)

@@ -1,6 +1,11 @@
 ---
 name: lavish
-description: Turn complex or visual agent responses into rich, reviewable HTML artifacts the user can annotate and send feedback on, using the lavish-axi CLI. Use when about to give a plan, comparison, diagram, table, code diff, report, or anything easier to grasp visually than as prose.
+description: >-
+  Open a Lavish HTML review loop (npx -y lavish-axi) so the user can annotate
+  and send feedback. Explicit invoke only: /lavish, "lavish", "annotate this",
+  "open the review loop". Do not start Lavish because a reply is a plan,
+  comparison, table, or diagram. disable-model-invocation keeps this human-gated.
+disable-model-invocation: true
 license: MIT
 metadata:
   author: Kun Chen (kunchenguid)
@@ -12,7 +17,10 @@ metadata:
 # Lavish Editor
 
 Lavish Editor opens agent-generated HTML in the browser so a human can annotate it and send feedback back to the agent.
-Reach for it when a plan, comparison, diagram, table, code view, report, prototype, or review loop will be clearer as a page than as prose.
+
+**This hub:** do not start that loop unless the user invoked this skill. A comparison, plan, or table in chat is not an invoke. If `$ARGUMENTS` is empty **and** they did not name Lavish / annotate / review-loop, stop - do not infer a visual artifact.
+
+Reach for it when they asked for a click-to-comment page (plan, mock, comparison, diagram, table, code view, report, prototype).
 
 ## Current guidance lives in the CLI
 
@@ -30,8 +38,8 @@ If lavish-axi output shows a follow-up command starting with `lavish-axi`, run i
 $ARGUMENTS
 
 If the request above is non-empty, the user invoked `/lavish` explicitly - fetch the current CLI guidance, then build that artifact.
-If it is empty, infer what to visualize from the conversation.
+If it is empty, they still invoked the skill with no extra args - infer what to visualize from the conversation. Do **not** treat an empty `$ARGUMENTS` in a session that never named Lavish as a reason to start the loop.
 
 ## Hub notes (Windows / Cursor)
 
-Do not copy workflow, design, or playbook text back into this file. If `npx -y` exits opaquely (for example status 216 in a restricted subprocess), use an already-installed copy: `node "$(npm root)/lavish-axi/dist/cli.mjs"`, `node "$(npm root -g)/lavish-axi/dist/cli.mjs"`, or the `lavish-axi` bin. Refresh this skill from upstream per `UPSTREAM.md`.
+Explicit-invoke only (see frontmatter). Do not copy workflow, design, or playbook text back into this file. If `npx -y` exits opaquely (for example status 216 in a restricted subprocess), use an already-installed copy: `node "$(npm root)/lavish-axi/dist/cli.mjs"`, `node "$(npm root -g)/lavish-axi/dist/cli.mjs"`, or the `lavish-axi` bin. Refresh this skill from upstream per `UPSTREAM.md`. Keep this explicit-invoke footer when refreshing.

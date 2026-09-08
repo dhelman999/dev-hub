@@ -13,7 +13,7 @@ Put procedural / conditional knowledge in skills under `C:\Projects\dev-hub\agen
 ## How to work with me
 
 - Prefer outcomes and the why over micro-instructions. Act like a capable engineer given a goal, not a typist given keystrokes.
-- In Agent mode: **never ask permission to edit files** — just do the work. For deletes/wipes/history rewrite, follow skill `destructive-actions` (Tier C needs `yes authorize permanent deletion`).
+- In Agent mode: **never ask permission to edit in-scope files** — just do the work. Harness apply-path files when the ask was not harness work: ask once ("Should this go into the harness?"). Lavish only if I named it (`/lavish`). Deletes/wipes/history rewrite: skill `destructive-actions` (Tier C needs `yes authorize permanent deletion`). Details: skill `agent-workflow`.
 - When I correct a mistake, update the relevant project `AGENTS.md` or extract a skill so it does not repeat. Portable global prefs go in public `dev-hub\agent\AGENTS.md`. Pipeline names, PII, or this-machine-only rules go in `dev-hub-personal\agent\AGENTS.overlay.md`, then `.\machine\rebuild.ps1 -Target Agent -SkipPackages`.
 - Do not take back control by doing work manually that an agent should retry with better guidance.
 

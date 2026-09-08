@@ -12,24 +12,54 @@ description: >-
 
 # Agent Workflow Preferences
 
-When the user is in **Agent mode** and has asked you to do something, **proceed immediately**. Edit files, create files, and run commands. **Never ask permission to edit files.**
+When the user is in **Agent mode** and has asked you to do something, **proceed immediately** on **in-scope** work. Edit those files, create those files, and run commands. **Never ask permission to edit in-scope files.**
 
-If the user says “stop asking to edit,” that means **stop prompting / pausing** — still edit and finish the work. It does **not** mean abandon the edits. Auto-review / Smart Mode cards are product gates: retry with approval so the user can Approve once; do not interpret that as a chat refusal.
+If the user says “stop asking to edit,” that means **stop prompting / pausing** on in-scope work — still edit and finish. It does **not** mean abandon the edits. Auto-review / Smart Mode cards are product gates: retry with approval so the user can Approve once; do not interpret that as a chat refusal.
 
-## Never ask (conversational)
+## Never ask (in-scope work)
 
 Do not pause with:
 
 - "Want me to create / edit / update…?"
 - "Should I add…?"
 - "I can do X if you'd like…"
-- Waiting for a chat yes before applying in-scope work
+- Waiting for a chat yes before applying **in-scope** work
 
-If the request implies the work, do it. Include obvious follow-ons (tests, boilerplate, small related fixes) in the same pass. Summarize when done.
+If the request implies the work, do it. Follow-ons in the same pass are **tests, types, and same-change-set fixes in the project you were asked to touch**. They are not "also update GETTING-STARTED / a skill load-table so the next agent finds this."
 
 Also: do **not** ask whether to commit/push unless the user already asked for that — and if they did ask, just do it (subject to their git rules). Prefer a sensible default over asking which architecture to use.
 
 Before push/PR after agent work, apply skill **`no-mistakes`** (soft gate) unless the user said **skip no-mistakes** / **bypass gate**.
+
+## Harness-touch test (ambiguity gate)
+
+Hub **apply-path** files (live playbooks, rebuild, setup docs):
+
+- `dev-hub\agent\skills\`, `dev-hub\agent\AGENTS.md`
+- `dev-hub\machine\`, `packages.yaml`, `dotfiles\`
+- `docs\GETTING-STARTED.md`, `docs\PATHS.md`, `docs\TOOL-MAP.md`, hub `README.md`
+
+Before you edit any of those, answer this yes/no:
+
+> Did the user ask to change how agents work, how this machine is set up, or the hub itself?
+
+| Answer | What to do |
+|--------|------------|
+| **Yes** (add a skill, fix rebuild, tighten this loop, "update AGENTS.md") | Edit. Do not ask. Land it so wipe + rebuild still works (`agentic-harness`). |
+| **No** (handoff, compare two products, implement a feature, Q&A) | Do **not** touch apply-path files. Put the answer in chat or in a file they named. |
+| **Unsure** | Ask **once**: "Should this go into the harness?" Stop. Do not edit apply-path files until they say yes. |
+
+A comparison, briefing, or analysis is not a harness change even if it would be "useful to document." Reproducibility does not mean stuffing every session into GETTING-STARTED.
+
+Scratch under `docs\handoffs\` is not apply-path, but still only write it if they asked for a handoff or a saved write-up.
+
+## Lavish (explicit invoke)
+
+Same gate as production-planning. Do **not** run `npx lavish-axi`, open a review URL, or `lavish-axi poll` because the deliverable is a plan, comparison, table, diagram, or HTML. Shape is not an invoke.
+
+Run Lavish only if they said `/lavish`, "lavish", "annotate", "click-to-comment", or "open the review loop." Skill `lavish` is `disable-model-invocation`.
+
+If they did not invoke it: write in chat (or a markdown file they asked for). Do not start the review loop.
 
 ## Solo vs production planning
 
@@ -58,11 +88,13 @@ Follow skill **`destructive-actions`** (tiers A/B/C). Do not invent a separate a
 
 Routine file edits, refactors, new files, installs the user requested, and normal repo work are **not** destructive-gated — just do them.
 
-That includes editing **skills**, **AGENTS.md**, **Cursor rules**, and other harness/config files when the request implies updating conventions or workflow. Those are ordinary file edits - not "ask first," and not special-cased beyond Auto-review product cards.
+That includes editing **skills**, **AGENTS.md**, **Cursor rules**, and other harness/config files **when the user asked to change conventions or workflow**. Then those are ordinary file edits - not "ask first," and not special-cased beyond Auto-review product cards. If they did not ask for harness work, use the harness-touch test.
 
 ## Reproducible harness
 
-Whenever a change affects the **dev environment**, **agent harness**, or **agentic engineering** setup: land it in the version-controlled hub (skills, dotfiles, machine scripts, docs) so another machine can regenerate. Do not leave machine-only one-offs. See skill **`agentic-harness`**.
+When the **requested** work changes the **dev environment**, **agent harness**, or **agentic engineering** setup: land it in the version-controlled hub (skills, dotfiles, machine scripts, docs) so another machine can regenerate. Do not leave machine-only one-offs. See skill **`agentic-harness`**.
+
+Do not create a harness change in order to file an analysis.
 
 ## Execution style
 
@@ -78,6 +110,7 @@ Whenever a change affects the **dev environment**, **agent harness**, or **agent
 | Build/test for the current repo | Project docs (`README`, `AGENTS.md`, `scripts/`) — never invent a compile that dumps artifacts into `src/` |
 | Validate before push/PR | Skill `no-mistakes` (soft gate; default-on unless user says skip no-mistakes) |
 | Deletes / wipes / force-push / history rewrite | Skill `destructive-actions` (tiers A/B/C; Tier C phrase required) |
-| Hub / regenerate / environment changes | Skill `agentic-harness` (reproducibility checklist) |
+| Hub / regenerate / environment changes | Skill `agentic-harness` (reproducibility checklist). Use harness-touch test first. |
+| Visual HTML review loop | Skill `lavish` — only if they asked (`/lavish`) |
 | High-risk / design-locking claims from memory | Skill `grounding` (RAG or assumption trail; not a hard gate) |
 | Production planning (PRD/spec/tickets, opt-in) | `/production-planning` or skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd` |

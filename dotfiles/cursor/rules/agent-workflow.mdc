@@ -7,10 +7,26 @@ alwaysApply: true
 
 When the user asks you to implement, build, create, add, tailor, fix, review, or otherwise do work in Agent mode:
 
-- **Never ask permission to edit or create files** — just do it
-- Include obvious follow-on files in the same task (tests, boilerplate, small related fixes)
+- **Never ask permission to edit in-scope files** — just do it
+- Follow-ons = tests, types, and same-change-set fixes in the project you were asked to touch. Not "also land this in the hub so the next agent finds it."
 - **Do not** end with "want me to…?" for work already implied by the request
 - Prefer a sensible default over asking which approach to take when several are valid
+
+## Harness-touch test (ask once if unsure)
+
+Before editing hub apply-path files (`dev-hub\agent\skills`, `agent\AGENTS.md`, `machine\`, `dotfiles\`, `docs\GETTING-STARTED.md`, `PATHS.md`, `TOOL-MAP.md`, hub `README.md`):
+
+> Did the user ask to change how agents work, how this machine is set up, or the hub itself?
+
+- **Yes** → edit; do not ask. Reproducibility still applies (skill `agentic-harness`).
+- **No** → do not touch those files. Answer in chat or in a file they named.
+- **Unsure** → ask once: "Should this go into the harness?" Wait. Do not edit apply-path files until they say yes.
+
+A handoff, comparison, or analysis is not a harness change. Skill `agent-workflow` has the full metric.
+
+## Lavish (explicit invoke)
+
+Do **not** start `lavish-axi`, a browser review session, or a poll because the answer is a plan, comparison, table, or diagram. Run Lavish only if they said `/lavish`, "lavish", "annotate", or "open the review loop". Same gate as production-planning (`disable-model-invocation`). Canvas (`/usage`, `/models`) stays on those commands.
 
 ## Context and models
 
@@ -34,17 +50,17 @@ When they **are** invoked: follow skill `prd` GATE phases (stop after each quest
 
 When the user wants multiple agents or Firstmate-like orchestration, follow skill **`captain-crew`** (Cursor Plan / multitask / Task tool). Do not install full Firstmate unless they explicitly leave Cursor as the primary harness. Durable sprint tickets come from production-planning (`/tickets`); do not invent a PRD mid-solo-task.
 
-Visual HTML annotate loops: follow skill **`lavish`** (`npx -y lavish-axi`). Prefer Lavish for click-to-comment plans/mocks; use Cursor Canvas for analytical chat artifacts. Cursor quota meters: skill **`usage-canvas`** or `/usage` (`npx -y quota-axi --provider cursor --json`). Live model ranks: skill **`model-leaderboard`** or `/models`. Steering-file drift: skill **`rules-check-drift`** or `/rules-check-drift` (advisory; do not edit unless asked).
+Cursor quota meters: skill **`usage-canvas`** or `/usage`. Live model ranks: skill **`model-leaderboard`** or `/models`. Steering-file drift: skill **`rules-check-drift`** or `/rules-check-drift` (advisory; do not edit unless asked).
 
-## Reproducible harness (required)
+## Reproducible harness (when the work *is* harness work)
 
-If the work changes the **dev environment**, **agent harness**, or **agentic** setup (skills, Cursor rules/commands, Cmder, packages, rebuild scripts, global memory):
+If the user asked to change the **dev environment**, **agent harness**, or **agentic** setup:
 
 1. Put it in the version-controlled hub (or personal hub for PII) — not only on this machine.
 2. Wire apply/rebuild scripts so another machine can recreate it.
 3. Follow skill **`agentic-harness`** reproducibility checklist.
 
-One-off local tweaks without hub + scripts are a miss.
+Do not invent a harness change so an analysis becomes wipe-reproducible. One-off local tweaks *of harness config* without hub + scripts are a miss.
 
 ## Cursor Auto-review
 
@@ -60,7 +76,7 @@ Follow skill **`destructive-actions`** (tiers A/B/C). Tier C (repo delete, mass 
 
 File edits, refactors, new projects, installs they asked for, and normal commits/pushes **they requested** are not "ask first" — execute them.
 
-Editing **skills**, **AGENTS.md**, and **Cursor rules** (including under the agent hub) is ordinary in-scope work when conventions/workflow should change — never pause for chat permission. A Smart Mode / Auto-review card is a product gate, not a reason to ask in chat.
+Editing **skills**, **AGENTS.md**, and **Cursor rules** is ordinary in-scope work **when the user asked to change conventions or workflow** — then do not pause. If they asked for something else, use the harness-touch test above. A Smart Mode / Auto-review card is a product gate, not a reason to ask in chat.
 
 Commits/pushes: only when the user asked for them (per git rules); if they asked, do not re-ask for permission.
 

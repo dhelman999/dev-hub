@@ -26,6 +26,7 @@ If not, fix that in the same task (or the same PR series).
 - Editing only `~\.cursor\...` or `C:\Programs\...` without a hub source of truth.
 - “It works on this PC” with no script.
 - Documenting a manual step that should have been automated on Dev/Agent apply (unless explicitly manual, e.g. OpenWhispr install, IntelliJ).
+- Landing a comparison, handoff, or analysis into `GETTING-STARTED`, hub `README`, or a skill load-table because it might help later. That is not a harness change. Use the harness-touch test in skill `agent-workflow`.
 
 ## Done check
 
