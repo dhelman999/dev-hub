@@ -69,13 +69,14 @@ Any change to the machine/agent harness must be hub-backed so `bootstrap` / `reb
 
 ## Quick facts
 
-- Apply: `C:\Projects\dev-hub\machine\rebuild.ps1 -Target Dev|Agent|All` (see `docs\GETTING-STARTED.md`)
+- Apply: `C:\Projects\dev-hub\machine\rebuild.ps1 -Target Dev|Agent|All` (`-AgentSurface Both|Cursor|Claude`, default Both; see `docs\GETTING-STARTED.md`)
 - Personal PII skills: optional `C:\Projects\dev-hub-personal` → per-skill junctions into `agent\skills`, skipping `hide-from-catalog` (`docs\PERSONAL-HUB.md`)
-- Skills junctions: `~\.cursor\skills`, `~\.claude\skills`, `~\.agents\skills` → `dev-hub\agent\skills`
+- Skills junctions: `~\.cursor\skills` (skipped on `-AgentSurface Claude`), `~\.claude\skills`, `~\.agents\skills` → `dev-hub\agent\skills`
 - Memory: `~\AGENTS.md` hard-linked to `dev-hub-personal\generated\AGENTS.md` when overlay exists, else public `agent\AGENTS.md`
 - Cursor rules: `dotfiles\cursor\rules\*.mdc` → `~\.cursor\rules\` on Agent apply
 - Cursor slash commands: `dotfiles\cursor\commands\*.md` → `~\.cursor\commands\`
-- Cursor user hooks: `dotfiles\cursor\hooks.json` + `hooks\` → `~\.cursor\` (force-push / mass-rm backstop; chat still uses skill `destructive-actions`)
+- Cursor user hooks: `dotfiles\cursor\hooks.json` + `hooks\` → `~\.cursor\` (Both or Cursor; force-push / mass-rm backstop; chat still uses skill `destructive-actions`)
+- Claude Code hooks: `dotfiles\claude\` → `~\.claude\hooks\` + merge `hooks` into `~\.claude\settings.json` (Both or Claude). Lavish still applies. Canvas / `/usage` / `/models` stay Cursor-only.
 - Voice: OpenWhispr soft-checked (manual install if missing); checklist in `agent\OPENWHISPR-SETUP.md`
 - Terminal: Cmder via `Install-Cmder.ps1` + configs in `dotfiles\cmder`; `Update-Clink.ps1` on that path (not on `-SkipPackages`); Hack Nerd Font + classic context menu on Dev apply
 - Do **not** `npx skills add … --all` or install unevaluated “magic” skill packs

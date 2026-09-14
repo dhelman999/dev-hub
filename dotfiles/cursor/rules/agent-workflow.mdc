@@ -70,7 +70,7 @@ If the user says “stop asking to edit,” that means **stop prompting** — st
 
 ## Destructive / irreversible actions
 
-Follow skill **`destructive-actions`** (tiers A/B/C). Tier C (repo delete, mass wipe, force-push default branch, etc.) requires the user to type exactly: `yes authorize permanent deletion`. Ordinary yes / ship it / no-mistakes green is not enough for Tier C. A Cursor `beforeShellExecution` hook is a backstop for force-push to default branches and recursive wipes of profile / `C:\Projects` / a clone root; it does not replace the phrase.
+Follow skill **`destructive-actions`** (tiers A/B/C). Tier C (repo delete, mass wipe, force-push default branch, etc.) requires the user to type exactly: `yes authorize permanent deletion`. Ordinary yes / ship it / no-mistakes green is not enough for Tier C. Cursor `beforeShellExecution` and Claude Code `PreToolUse` hooks are a backstop for force-push to default branches and recursive wipes of profile / `C:\Projects` / a clone root; they do not replace the phrase.
 
 ## Only ask when truly irreversible (summary)
 

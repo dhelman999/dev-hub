@@ -6,6 +6,7 @@ Prefer:
 
 ```powershell
 .\machine\rebuild.ps1 -Target Agent -SkipPackages
+# Claude Code only:  .\machine\rebuild.ps1 -Target Agent -AgentSurface Claude -SkipPackages
 ```
 
 (or `-Target All`). Manual commands below are only for repair when scripts are unavailable.
@@ -14,7 +15,7 @@ Prefer:
 
 | Path | Target |
 |------|--------|
-| `~\.cursor\skills` | `C:\Projects\dev-hub\agent\skills` |
+| `~\.cursor\skills` | `C:\Projects\dev-hub\agent\skills` (skip when `-AgentSurface Claude`) |
 | `~\.claude\skills` | same |
 | `~\.agents\skills` | same |
 

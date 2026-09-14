@@ -55,5 +55,5 @@ else {
     Write-Warning "lavish-axi help did not look healthy - agent can still try npx -y lavish-axi when needed."
 }
 
-Write-Host 'Optional: npm i -g lavish-axi ; lavish-axi setup plugin  (Cursor plugin registration)'
-Write-Host 'Docs: skill lavish; GETTING-STARTED (Lavish vs Canvas)'
+Write-Host 'Optional: npm i -g lavish-axi ; lavish-axi setup plugin  (Cursor plugin; Claude Code uses npx)'
+Write-Host 'Docs: skill lavish; GETTING-STARTED (Lavish vs Canvas). Lavish is not Cursor-only.'

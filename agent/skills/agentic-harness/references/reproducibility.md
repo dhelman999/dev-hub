@@ -10,6 +10,7 @@ If not, fix that in the same task (or the same PR series).
 |----------------|-------------|
 | Skills / global memory | `agent\skills\`, `agent\AGENTS.md` (portable). Personal bullets: `dev-hub-personal\agent\AGENTS.overlay.md` |
 | Cursor rules / slash commands / user hooks / settings templates | `dotfiles\cursor\` |
+| Claude Code settings / hooks | `dotfiles\claude\` |
 | Cmder / PowerShell / IntelliJ notes | `dotfiles\` |
 | Install / ensure / link / rebuild | `machine\*.ps1`, `machine\packages.yaml` |
 | Paths / setup docs | `docs\` |
@@ -17,7 +18,7 @@ If not, fix that in the same task (or the same PR series).
 
 ## Wire apply paths
 
-- Agent layer: `rebuild.ps1 -Target Agent` → `link.ps1` (junctions, hardlinks, rules, commands, Cursor settings).
+- Agent layer: `rebuild.ps1 -Target Agent` (`-AgentSurface Both|Cursor|Claude`) → `link.ps1` (junctions, hardlinks, Cursor copies and/or Claude settings merge).
 - Dev layer: `rebuild.ps1 -Target Dev` → packages, Cmder, fonts, profile, etc.
 - New tools: `Ensure-*.ps1` and/or `packages.yaml` + PATHS / GETTING-STARTED / TOOL-MAP / phase2-backlog as needed.
 

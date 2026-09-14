@@ -7,7 +7,7 @@ One public repo, two apply **layers** (plus `All`):
 | Target | Harness | What it does |
 |--------|---------|----------------|
 | **Dev** | Machine / terminal | winget/scoop packages, Cmder install + Clink update + configs, Hack Nerd Font, classic context menu, Startup shortcut, PowerShell profile |
-| **Agent** | AI playbooks | Skills junctions, `AGENTS.md` hardlinks, optional personal skills, Cursor settings/rules/commands, soft OpenWhispr check |
+| **Agent** | AI playbooks | Skills junctions, `AGENTS.md` hardlinks, optional personal skills, Cursor and/or Claude Code files (`-AgentSurface Both` default), soft OpenWhispr + Lavish |
 | **All** | Both | Dev then Agent (default) |
 
 **Dev harness** regenerates this Windows machine from scripts (`C:\Programs` tools, `C:\Projects` repos, Cmder, packages). Wipe and `rebuild` should get you back.
@@ -29,6 +29,7 @@ Canonical paths:
 cd C:\Projects\dev-hub
 .\machine\bootstrap.ps1          # creates C:\Programs + C:\Projects; checks winget/scoop
 .\machine\rebuild.ps1 -Target All
+# Claude-only Agent files:  .\machine\rebuild.ps1 -Target Agent -AgentSurface Claude -SkipPackages
 ```
 
 Scoop is optional. Without it, winget apps and Cmder still install; Scoop CLIs in `packages.yaml` (ripgrep, fd, jq, …) are skipped with a warning.

@@ -4,8 +4,13 @@
   Apply Dev and/or Agent layers from this hub.
 .PARAMETER Target
   Dev = machine/terminal: packages, Cmder, font, PowerShell profile
-  Agent = AI playbooks: skills/memory/Cursor links (not a second IDE)
+  Agent = AI playbooks: skills/memory plus Cursor and/or Claude Code files
   All = Dev then Agent
+.PARAMETER AgentSurface
+  Both (default) = Cursor copies + Claude Code settings/hooks
+  Cursor = Cursor files only (skills junction for Cursor; still links Claude memory)
+  Claude = Claude Code files only (no Cursor AppData copies, no ~/.cursor/skills)
+  Ignored when Target is Dev.
 .PARAMETER SkipPackages
   Skip winget/scoop ensure (links only)
 .PARAMETER SkipAutostart
@@ -17,6 +22,9 @@
 param(
     [ValidateSet('Dev', 'Agent', 'All')]
     [string]$Target = 'All',
+
+    [ValidateSet('Both', 'Cursor', 'Claude')]
+    [string]$AgentSurface = 'Both',
 
     [switch]$SkipPackages,
     [switch]$SkipAutostart,
@@ -207,16 +215,21 @@ function Invoke-Dev {
 }
 
 function Invoke-Agent {
-    Write-Step 'Target Agent'
+    Write-Step "Target Agent (surface=$AgentSurface)"
     if (-not $SkipPackages) {
         Apply-Packages -Section 'agent'
     }
 
     & (Join-Path $PSScriptRoot 'Ensure-OpenWhispr.ps1') -HubRoot $HubRoot -PersonalHubRoot $PersonalHubRoot
     & (Join-Path $PSScriptRoot 'Ensure-Lavish.ps1') -HubRoot $HubRoot
-    & (Join-Path $PSScriptRoot 'Ensure-QuotaAxi.ps1') -HubRoot $HubRoot
+    if ($AgentSurface -ne 'Claude') {
+        & (Join-Path $PSScriptRoot 'Ensure-QuotaAxi.ps1') -HubRoot $HubRoot
+    }
     & (Join-Path $PSScriptRoot 'Ensure-Treehouse.ps1') -HubRoot $HubRoot
-    & (Join-Path $PSScriptRoot 'link.ps1') -Target Agent -HubRoot $HubRoot -PersonalHubRoot $PersonalHubRoot
+    if ($AgentSurface -ne 'Cursor') {
+        & (Join-Path $PSScriptRoot 'Ensure-ClaudeCode.ps1') -HubRoot $HubRoot
+    }
+    & (Join-Path $PSScriptRoot 'link.ps1') -Target Agent -AgentSurface $AgentSurface -HubRoot $HubRoot -PersonalHubRoot $PersonalHubRoot
 }
 
 switch ($Target) {
@@ -228,5 +241,5 @@ switch ($Target) {
     }
 }
 
-Write-Step "rebuild.ps1 complete ($Target)"
+Write-Step "rebuild.ps1 complete ($Target, surface=$AgentSurface)"
 Write-Host "Hub: $HubRoot"

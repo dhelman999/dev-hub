@@ -8,6 +8,9 @@ param(
     [ValidateSet('Dev', 'Agent', 'All')]
     [string]$Target = 'All',
 
+    [ValidateSet('Both', 'Cursor', 'Claude')]
+    [string]$AgentSurface = 'Both',
+
     [string]$HubRoot,
 
     [string]$PersonalHubRoot = 'C:\Projects\dev-hub-personal'
@@ -207,11 +210,110 @@ function Link-PersonalSkills {
     Update-PersonalSkillExcludes -LinkedNames @($linked)
 }
 
-function Link-Agent {
-    $skills = Join-Path $HubRoot 'agent\skills'
+function Escape-JsonString([string]$Text) {
+    return $Text.Replace('\', '\\').Replace('"', '\"')
+}
 
-    Write-Step 'Agent skills junctions'
-    Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.cursor\skills') -TargetPath $skills
+function Merge-ClaudeSettings {
+    param(
+        [Parameter(Mandatory)][string]$HubSettingsPath,
+        [Parameter(Mandatory)][string]$DestPath,
+        [Parameter(Mandatory)][string]$HookScriptPath
+    )
+
+    $hookCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $HookScriptPath + '"'
+    $hubFilled = Join-Path $env:TEMP 'dev-hub-claude-settings-hub.json'
+    $rawHub = Get-Content -LiteralPath $HubSettingsPath -Raw -Encoding UTF8
+    $rawHub = $rawHub.Replace('HOOK_COMMAND_PLACEHOLDER', (Escape-JsonString $hookCmd))
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    [IO.File]::WriteAllText($hubFilled, $rawHub, $utf8)
+
+    if (Test-Path -LiteralPath $DestPath) {
+        $backup = "$DestPath.dev-hub-backup"
+        if (-not (Test-Path -LiteralPath $backup)) {
+            Copy-Item -LiteralPath $DestPath -Destination $backup -Force
+            Write-Host "Backed up Claude settings -> $backup"
+        }
+    }
+
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if (-not $node) {
+        Copy-Item -LiteralPath $hubFilled -Destination $DestPath -Force
+        Write-Host "Wrote Claude Code hooks (no Node to merge) -> $DestPath"
+        return
+    }
+
+    $merger = @'
+const fs = require("fs");
+const destPath = process.argv[2];
+const hubPath = process.argv[3];
+const marker = "deny-destructive-shell.ps1";
+const hub = JSON.parse(fs.readFileSync(hubPath, "utf8"));
+let dest = {};
+if (fs.existsSync(destPath)) {
+  try { dest = JSON.parse(fs.readFileSync(destPath, "utf8")); }
+  catch (e) { console.error("invalid dest json"); process.exit(2); }
+}
+if (!dest.hooks) dest.hooks = {};
+let pre = dest.hooks.PreToolUse;
+if (!pre) pre = [];
+if (!Array.isArray(pre)) pre = [pre];
+function cmdOf(entry) {
+  const hooks = entry && entry.hooks;
+  const list = Array.isArray(hooks) ? hooks : (hooks ? [hooks] : []);
+  return list.map(h => (h && h.command) || "").join("");
+}
+pre = pre.filter(e => cmdOf(e).indexOf(marker) === -1);
+const hubPre = hub.hooks && hub.hooks.PreToolUse;
+const add = Array.isArray(hubPre) ? hubPre : (hubPre ? [hubPre] : []);
+dest.hooks.PreToolUse = pre.concat(add);
+fs.writeFileSync(destPath, JSON.stringify(dest, null, 2) + "\n");
+'@
+
+    $jsPath = Join-Path $env:TEMP 'dev-hub-merge-claude-settings.js'
+    [IO.File]::WriteAllText($jsPath, $merger, $utf8)
+    & node $jsPath $DestPath $hubFilled
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Claude settings merge failed; hub template copied."
+        Copy-Item -LiteralPath $hubFilled -Destination $DestPath -Force
+    }
+    else {
+        Write-Host "Merged Claude Code hooks -> $DestPath"
+    }
+}
+
+function Invoke-ClaudeHookSmoke {
+    param([Parameter(Mandatory)][string]$HookScriptPath)
+
+    if (-not (Test-Path -LiteralPath $HookScriptPath)) { return }
+
+    $tester = Join-Path $PSScriptRoot 'Test-ClaudeHook.ps1'
+    if (-not (Test-Path -LiteralPath $tester)) { return }
+
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $tester -HookScriptPath $HookScriptPath
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host 'OK Claude deny-destructive-shell smoke (allow echo / deny force-push)'
+        }
+        else {
+            Write-Warning "Claude hook smoke unexpected (exit $LASTEXITCODE). Skill destructive-actions still applies."
+        }
+    }
+    finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
+function Link-AgentShared {
+    $skills = Join-Path $HubRoot 'agent\skills'
+    $surface = $AgentSurface
+
+    Write-Step "Agent skills junctions (surface=$surface)"
+    if ($surface -ne 'Claude') {
+        Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.cursor\skills') -TargetPath $skills
+    }
     Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.claude\skills') -TargetPath $skills
     Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.agents\skills') -TargetPath $skills
 
@@ -224,7 +326,9 @@ function Link-Agent {
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE 'AGENTS.md') -TargetPath $agentsMd
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE '.claude\CLAUDE.md') -TargetPath $agentsMd
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE '.claude\AGENTS.md') -TargetPath $agentsMd
+}
 
+function Link-Cursor {
     $cursorSettingsSrc = Join-Path $HubRoot 'dotfiles\cursor\settings.json'
     $cursorSettingsDst = Join-Path $env:APPDATA 'Cursor\User\settings.json'
 
@@ -305,6 +409,36 @@ function Link-Agent {
     }
 }
 
+function Link-Claude {
+    $hooksSrc = Join-Path $HubRoot 'dotfiles\claude\hooks\deny-destructive-shell.ps1'
+    $settingsSrc = Join-Path $HubRoot 'dotfiles\claude\settings.json'
+    if (-not (Test-Path -LiteralPath $hooksSrc) -or -not (Test-Path -LiteralPath $settingsSrc)) {
+        Write-Warning 'Claude Code dotfiles missing (dotfiles\claude). Skip Claude surface files.'
+        return
+    }
+
+    Write-Step 'Claude Code user hooks + settings'
+    $claudeDir = Join-Path $env:USERPROFILE '.claude'
+    $hooksDstDir = Join-Path $claudeDir 'hooks'
+    $hooksDst = Join-Path $hooksDstDir 'deny-destructive-shell.ps1'
+    $settingsDst = Join-Path $claudeDir 'settings.json'
+    Ensure-Dir $hooksDstDir
+    Copy-Item -LiteralPath $hooksSrc -Destination $hooksDst -Force
+    Write-Host "Copied Claude hook script -> $hooksDst"
+    Merge-ClaudeSettings -HubSettingsPath $settingsSrc -DestPath $settingsDst -HookScriptPath $hooksDst
+    Invoke-ClaudeHookSmoke -HookScriptPath $hooksDst
+}
+
+function Link-Agent {
+    Link-AgentShared
+    if ($AgentSurface -ne 'Claude') {
+        Link-Cursor
+    }
+    if ($AgentSurface -ne 'Cursor') {
+        Link-Claude
+    }
+}
+
 function Link-Dev {
     Write-Step 'Dev profile links'
 
@@ -331,4 +465,4 @@ switch ($Target) {
     }
 }
 
-Write-Step "link.ps1 complete ($Target)"
+Write-Step "link.ps1 complete ($Target, surface=$AgentSurface)"

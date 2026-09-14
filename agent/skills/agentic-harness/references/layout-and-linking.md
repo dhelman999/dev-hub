@@ -8,7 +8,7 @@ C:\Projects\dev-hub\
     OPENWHISPR-SETUP.md
     LINKING.md
   machine\                 # bootstrap / rebuild / link / Cmder helpers
-  dotfiles\                # cmder, cursor, powershell, intellij
+  dotfiles\                # cmder, cursor, claude, powershell, intellij
   docs\
 
 C:\Projects\dev-hub-personal\   # optional, private
@@ -21,7 +21,7 @@ C:\Projects\dev-hub-personal\   # optional, private
 
 | Path | Target |
 |------|--------|
-| `~\.cursor\skills` | `C:\Projects\dev-hub\agent\skills` |
+| `~\.cursor\skills` | `C:\Projects\dev-hub\agent\skills` (not created when `-AgentSurface Claude`) |
 | `~\.claude\skills` | same |
 | `~\.agents\skills` | same |
 

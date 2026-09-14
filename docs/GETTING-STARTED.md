@@ -27,7 +27,7 @@ cd C:\Projects\dev-hub
 | Layer | Auto |
 |-------|------|
 | Dev | winget packages from `packages.yaml` (Notepad++ prefers `C:\Programs\Notepad++`, often falls back to Program Files); Scoop CLIs if Scoop is installed; **Cmder** to `C:\Programs\cmder` if missing; **Update-Clink** (latest Clink + `themes\`); **Hack Nerd Font**; Apply-Cmder configs + Startup shortcut; classic Win11 context menu; PowerShell 7+ profile copy |
-| Agent | skills junctions + `AGENTS.md` hardlinks (generated file if personal overlay exists); optional personal skill junctions; Cursor `settings.json` + `rules\*.mdc` + slash commands + `hooks.json` / `hooks\` (and `keybindings.json` if present in the hub); soft OpenWhispr check |
+| Agent | skills junctions + `AGENTS.md` hardlinks (generated file if personal overlay exists); optional personal skill junctions; Cursor and/or Claude Code UI files (`-AgentSurface Both` default); soft OpenWhispr + Lavish; quota-axi unless `-AgentSurface Claude`; Claude Code CLI soft-check unless `-AgentSurface Cursor` |
 
 5. Optional: clone private personal skills (skip if you do not have access):
 
@@ -45,16 +45,23 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | **OpenWhispr** | Install yourself; rebuild only detects and points at `agent\OPENWHISPR-SETUP.md` |
 | **IntelliJ / Toolbox** | Install yourself; see [PATHS.md](PATHS.md) |
 | **Cursor Attribution / Agent Review** | Set once in Cursor Settings (not automated) |
+| **Claude Code CLI** | Install yourself; `Ensure-ClaudeCode.ps1` only detects. Provider env (Bedrock, ZDR) is not set by this hub; check `/status`. |
 | **Scoop** | Optional; `irm get.scoop.sh \| iex` then re-run Dev without `-SkipPackages` for ripgrep/fd/jq/… |
 
 ## Selective apply
 
 ```powershell
 .\machine\rebuild.ps1 -Target Dev     # machine/terminal (packages + Cmder + font + configs)
-.\machine\rebuild.ps1 -Target Agent   # AI skills/memory + Cursor files
+.\machine\rebuild.ps1 -Target Agent   # AI skills/memory + Cursor and Claude Code files (Both)
+.\machine\rebuild.ps1 -Target Agent -AgentSurface Claude -SkipPackages  # playbooks + Claude Code only
+.\machine\rebuild.ps1 -Target All -AgentSurface Claude                   # Dev machine + Claude, no Cursor copies
 .\machine\rebuild.ps1 -Target Dev -SkipPackages   # Apply-Cmder + profile/links only
-.\machine\rebuild.ps1 -Target Agent -SkipPackages # junctions/hardlinks/Cursor copy only
+.\machine\rebuild.ps1 -Target Agent -SkipPackages # junctions/hardlinks + default Both UI files
 ```
+
+`-AgentSurface Both|Cursor|Claude` (default **Both**) is ignored for `-Target Dev`. Claude-only skips `~\.cursor\skills` and Cursor AppData copies. Per-repo `CLAUDE.md` (`@AGENTS.md`) is not stamped by rebuild; use `.\machine\New-ProjectClaudeMd.ps1` in a clone.
+
+Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface. Cursor Canvas (`usage-canvas`, `/models`) does not.
 
 `-SkipPackages` skips winget, scoop, `Install-Cmder` (and therefore **Update-Clink**), and Hack Nerd Font. To refresh Clink without a full package pass:
 
@@ -79,6 +86,7 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | Parallel worktrees (treehouse) | `treehouse get --lease` | Soft-installed/upgraded to GitHub latest by `Ensure-Treehouse.ps1`; playbook in captain-crew |
 | Cmder look / aliases | tweak live Cmder, then `Capture-Cmder.ps1` | Commit `dotfiles\cmder` |
 | Cursor always-on rules | `dotfiles\cursor\rules\` | `rebuild -Target Agent -SkipPackages` |
+| Claude Code hooks / settings | `dotfiles\claude\` | same Agent rebuild (`-AgentSurface Both` or `Claude`); merges `hooks` into `~\.claude\settings.json` |
 | Cursor slash commands (`/skills`, `/list`, `/models`, `/rules-check-drift`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills`. Do not re-add `/usage`. |
 | Production planning (opt-in) | skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd`, `production-planning` | Explicit invoke only; default is solo Plan → implement → no-mistakes |
 | Harness Excalidraw (two-loop, no-mistakes) | `docs\diagrams\` | Public; work/interview boards stay in `dev-hub-personal\diagrams\` |
@@ -109,5 +117,5 @@ Skill body edits under `agent\skills` are live immediately (junctions).
 Public `agent\AGENTS.md` is the portable template. If `dev-hub-personal\agent\AGENTS.overlay.md` exists, `~\AGENTS.md` is a generated compose - re-run Agent apply after either file changes:
 
 ```powershell
-.\machine\rebuild.ps1 -Target Agent -SkipPackages   # repair links / re-copy Cursor files / recompose AGENTS.md
+.\machine\rebuild.ps1 -Target Agent -SkipPackages   # repair links / re-copy UI files / recompose AGENTS.md
 ```
