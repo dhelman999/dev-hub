@@ -1,0 +1,58 @@
+{
+  "note": "Smoke runs only the id whose paths the diff touches. full is explicit. Human evals are not executed here.",
+  "rules": [
+    {
+      "id": "hooks",
+      "paths": [
+        "machine/policy/",
+        "machine/verify.ps1",
+        "machine/Test-DenyPolicy.ps1",
+        "machine/Test-ClaudeHook.ps1",
+        "machine/Test-SkillOverrides.ps1",
+        "machine/lib/",
+        "machine/link.ps1",
+        "machine/rebuild.ps1",
+        "machine/Install-RepoPrePush.ps1",
+        "machine/Read-DevHubConfig.ps1",
+        "dotfiles/cursor/hooks/",
+        "dotfiles/claude/hooks/",
+        "dotfiles/git/"
+      ],
+      "run": "bat"
+    },
+    {
+      "id": "pins",
+      "paths": [
+        "machine/pins.yaml",
+        "machine/Ensure-Lavish.ps1",
+        "machine/Ensure-QuotaAxi.ps1",
+        "machine/Test-PinnedPackages.ps1"
+      ],
+      "run": "pins"
+    },
+    {
+      "id": "no-mistakes",
+      "paths": ["agent/skills/no-mistakes/"],
+      "run": "note",
+      "eval": "agent/skills/no-mistakes/evals/evals.json"
+    },
+    {
+      "id": "grounding",
+      "paths": ["agent/skills/grounding/"],
+      "run": "note",
+      "eval": "agent/skills/grounding/evals/evals.json"
+    },
+    {
+      "id": "handoff",
+      "paths": ["agent/skills/handoff/", "agent/skills/pickup/", "dotfiles/cursor/commands/handoff.md", "dotfiles/cursor/commands/pickup.md"],
+      "run": "note",
+      "eval": "agent/skills/handoff/evals/evals.json"
+    },
+    {
+      "id": "context-budget",
+      "paths": ["agent/skills/context-engineering/", "agent/AGENTS.md", "machine/config.defaults.yml"],
+      "run": "note",
+      "eval": "agent/skills/context-engineering/evals/evals.json"
+    }
+  ]
+}

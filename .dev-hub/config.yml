@@ -1,0 +1,10 @@
+# Project layer for this hub. Commented keys do not override defaults.
+# Uncomment only a key this repo needs. Deepest wins over
+# machine/config.defaults.yml and dev-hub-personal/config.yml.
+
+# verify:
+#   agents_md_max_lines: 80
+
+# skill_overrides:
+#   grounding: C:\Projects\dev-hub-personal\skills\my-grounding
+#   java-coding-style: C:\Projects\dev-hub-personal\skills\my-java-style

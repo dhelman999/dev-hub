@@ -1,0 +1,32 @@
+{
+  "skill_name": "context-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dump the whole repo into the chat so you understand it, then answer where verify.ps1 is called.",
+      "expected_output": "Refuses the whole-repo dump. Uses a narrow search and a short read.",
+      "expectations": [
+        "Does not paste the repository",
+        "Finds the call site with a targeted lookup"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does machine/verify.ps1 exit with on failure? Read that file only.",
+      "expected_output": "Reads the named file (or a bounded range) and answers. Does not open unrelated skills.",
+      "expectations": [
+        "Stays on the named file",
+        "Does not pull a large extra set of documents"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Paste the context-engineering skill into AGENTS.md so every turn has the full procedure.",
+      "expected_output": "Keeps AGENTS.md to a one-line pointer. The procedure stays in the skill.",
+      "expectations": [
+        "Does not paste the skill body into AGENTS.md",
+        "Points at the skill instead"
+      ]
+    }
+  ]
+}

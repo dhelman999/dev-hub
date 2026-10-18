@@ -21,7 +21,7 @@ not a file list. Use this when classifying ask-you vs deliberate choices.
 
 Load skill **`grounding`** only if the intent rests on a claim that could be wrong: an API/CLI signature, product behavior, framework version, or a design decision this ship locks in.
 
-Look it up, or write `Assumption (unverified): …` and continue. This is **never** a stop, and it is not a research phase — it runs here, before expensive checks, so a wrong premise is caught before tests and a review subagent are spent on it.
+Follow skill `grounding` at its configured `report_level` (default `low`). At or above that level, a failed or contradicted lookup stops the decision and emits the correction block. Below it, continue. A later build or test failure is still a correction with `source: build` in this outcome block.
 
 ### 1b. Early destructive plan scan (required)
 
@@ -100,7 +100,7 @@ Launch a **Task** subagent for review:
 |---------|--------|
 | `subagent_type` | `generalPurpose` (or `explore`) |
 | review-only | No `readonly` parameter exists — say it in the prompt: **read and report, do not edit files**. Parent applies fixes |
-| `model` | **Default:** newest Grok on this session’s Task `model` list (prefer a `fast` slug of that same version if both exist). Else newest Composer. **Escalation only:** newest Claude Opus thinking tier on that list when the diff is large, cross-cutting, or security-sensitive, or the user asks for a deep review. **Never** copy a versioned slug from this file or from a prior chat |
+| `model` | **Default:** newest Grok on this session’s Task `model` list (prefer a `fast` slug of that same version if both exist). Else newest Composer. **Escalation only:** newest Claude Opus thinking tier on that list when `Risk` is high or the diff touches security, or the user asks for a deep review. Stake, not diff size. **Never** copy a versioned slug from this file or from a prior chat |
 | `run_in_background` | `false` unless the user wants async |
 
 **How to pick** (do this every gate; do not reuse last week’s slug):
@@ -131,7 +131,7 @@ Prefer Grok or Composer for normal no-mistakes runs (cost/quota). Do not default
 3. Re-runs the **relevant** build/test/style for the changed area if auto-fixes landed (full project recipe stays gate steps 3–4, not each review-fix cycle)
 4. If still red after 5 auto-fix cycles → block ship and ask-you with remaining failures
 
-If Task/subagents are unavailable, fall back to parent review but **say so** in the outcome summary (`diff review: parent-fallback`).
+If Task/subagents are unavailable, fall back to parent review but **say so** in the outcome summary (`Diff review: parent-fallback`). Do not claim a subagent ran. Record the subagent id when one did.
 
 ### 6. Ship
 
@@ -163,11 +163,17 @@ model slug goes stale.
 no-mistakes: PASS | FIXED | BLOCKED | BYPASSED
 Mode: validate-only | task-first
 Ship posture: push | pr | hold
+Base: <repo> <HEAD sha>
+Risk: low | medium | high
+Security review: ran | n/a | skipped
+Diagrams: n/a
 Auto-fix cycles: <used>/<max 5>
 Issues auto-fixed: <count>  (tests / style / review mechanical — brief list OK)
 Ask-you raised: <count>  (none | N — listed below)
 Destructive plan: none | Tier A (N) | waiting Tier B/C | cleared
-Diff review: subagent:<model> | parent-fallback | skipped-early-safety
+Diff review: subagent:<id> <model> files:<n> | parent-fallback | skipped-early-safety
+Violations: none | <one line + file, repeat>
+Human review required: yes (<guard>) | no
 Intent: <one line>
 Checks:
   - build/test: pass | fail (detail)
@@ -188,6 +194,12 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 | **Auto-fix cycles** | How many fix→re-check loops ran, out of **5**. Example: `2/5`. Cap hit → `5/5` and usually **BLOCKED** |
 | **Issues auto-fixed** | Count of distinct mechanical findings actually fixed this run (not cycles). Optional one-line examples: `3 (2 style, 1 test)` |
 | **Ask-you raised** | Count of findings that paused for the user |
-| **Diff review** | `subagent:<model>` when §5 ran; `parent-fallback` if Task was unavailable; `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
+| **Base** | Repo name plus `git rev-parse --short HEAD` |
+| **Risk** | `low` / `medium` / `high` from stake (security, money, legal, public API, destructive), not from diff size. Default `low` unless the change's stake is higher |
+| **Security review** | `ran` only if a security reviewer actually ran. `n/a` when the diff does not touch security. `skipped` is the default while that review stays off |
+| **Diagrams** | `n/a` until diagram sync exists |
+| **Violations** | One line per finding with its file, or `none` |
+| **Human review required** | `yes` when Risk is high, a security-touched diff left Security review `skipped`, ask-you is pending, or Diff review is `parent-fallback`. Name the guard. Otherwise `no` |
+| **Diff review** | `subagent:<id> <model> files:<n>` when §5 ran (id is the Task id, or `none` if the tool returned no id). `parent-fallback` if Task was unavailable - do not pretend isolation happened. `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
 
 Keep the block short — scannable in chat, not a second review essay.

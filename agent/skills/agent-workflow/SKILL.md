@@ -112,5 +112,5 @@ Do not create a harness change in order to file an analysis.
 | Deletes / wipes / force-push / history rewrite | Skill `destructive-actions` (tiers A/B/C; Tier C phrase required) |
 | Hub / regenerate / environment changes | Skill `agentic-harness` (reproducibility checklist). Use harness-touch test first. |
 | Visual HTML review loop | Skill `lavish` — only if they asked (`/lavish`) |
-| High-risk / design-locking claims from memory | Skill `grounding` (RAG or assumption trail; not a hard gate) |
+| High-stakes claims from memory | Skill `grounding` (block on a high-stakes miss; labeled assumption otherwise) |
 | Production planning (PRD/spec/tickets, opt-in) | `/production-planning` or skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd` |

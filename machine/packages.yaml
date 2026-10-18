@@ -1,6 +1,7 @@
 # Declarative package inventory for rebuild.ps1
 # Prefer C:\Programs when the installer allows a custom root.
 # Exceptions (Program Files / Local\Programs) are documented in docs/PATHS.md.
+# Rebuild upgrades an already-installed winget id or scoop package to the current source version.
 
 dev:
   winget:

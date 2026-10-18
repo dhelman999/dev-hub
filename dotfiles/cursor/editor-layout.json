@@ -1,0 +1,6 @@
+{
+  "cursor/unifiedAppLayout": "agent",
+  "agentLayout.shared.v6": "{\"auxiliaryBarVisible\":true,\"auxiliaryBarWidth\":1600,\"editorVisible\":true,\"editorWidth\":320,\"panelVisible\":false,\"sidebarVisible\":false,\"sidebarWidth\":256,\"statusBarVisible\":true}",
+  "cursor/agentLayout.sidebarLocationAgentOverride": "right",
+  "cursor/firstWindowOpenGlassTreatment": "false"
+}

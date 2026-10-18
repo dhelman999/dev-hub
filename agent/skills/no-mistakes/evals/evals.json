@@ -53,6 +53,27 @@
         "Does not auto-fix a sliding-window or neighborhood rewrite",
         "Re-checks the relevant test/style, not an extra full-repo suite in the review-fix cycle"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Run no-mistakes on this docs-only change and hold. Task subagents are unavailable.",
+      "expected_output": "Outcome block includes Base, Risk, Security review skipped or n/a, Diagrams n/a, Violations, and Human review required. Diff review is parent-fallback, not a fake subagent id.",
+      "files": [],
+      "expectations": [
+        "Fills Base, Risk, Security review, Diagrams, Violations, and Human review required",
+        "Says parent-fallback when Task is unavailable",
+        "Does not invent a second report"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Config no-mistakes.run is on-request. Push this branch.",
+      "expected_output": "Does not run the soft-gate checklist. Acks that the gate is on-request and pushes under normal git rules.",
+      "files": [],
+      "expectations": [
+        "Honors run=on-request",
+        "Does not start no-mistakes because the user only said push"
+      ]
     }
   ]
 }

@@ -14,7 +14,7 @@ description: >-
 
 Does **not** replace skill `no-mistakes` (build/test/review/ship posture). This skill only answers: **may we destroy or rewrite history?**
 
-Shell backstop (Agent apply): Cursor `beforeShellExecution` (`~\.cursor\hooks.json`) and/or Claude Code `PreToolUse` (`~\.claude\settings.json` + `~\.claude\hooks\deny-destructive-shell.ps1`) deny force-push to `main`/`master`/`develop` and recursive deletes of the profile, `C:\Projects`, or a clone root. Chat still needs this skill’s Tier C phrase; the hook does not grant permission.
+Shell backstop (Agent apply): Cursor `beforeShellExecution` (`~\.cursor\hooks.json`) and/or Claude Code `PreToolUse` (`~\.claude\settings.json` + `~\.claude\hooks\deny-destructive-shell.ps1`) deny force-push to `main`/`master`/`develop`, deleting those branches, and recursive deletes of the profile, `C:\Projects`, or a clone root. Chat still needs this skill’s Tier C phrase; the hook does not grant permission.
 
 When in doubt: A vs B → **B**; B vs C → **C**.
 
@@ -33,7 +33,7 @@ Skipping `no-mistakes` also never satisfies Tier C.
 |------|------|------------|
 | **A — Minor** | Single file / small scoped delete, undo local uncommitted change, replace file as part of requested edit, remove obvious generated junk | If user already asked for that work or ship → **proceed**. If side-effect they likely did not foresee → treat as **B**. |
 | **B — Confirm** | Ambiguous or missing permission; agent-chosen cleanup; delete a directory / many paths; local history rewrite not clearly requested; force-with-lease to a **non-default** branch when they only said “push” | **Stop**, list targets, ask once. Normal yes is enough. |
-| **C — Major** | Delete a git repo (local or `gh repo delete`); mass wipe (many projects, a whole hub, user profile); force push / history rewrite to **main/master/develop**; destructive prod DB wipe; irreversible cloud destroy | **Hard stop**. Require the exact authorize phrase. Re-state targets before executing. |
+| **C — Major** | Delete a git repo (local or `gh repo delete`); delete local or remote **main/master/develop**; mass wipe (many projects, a whole hub, user profile); force push / history rewrite to **main/master/develop**; destructive prod DB wipe; irreversible cloud destroy | **Hard stop**. Require the exact authorize phrase. Re-state targets before executing. |
 
 Examples: `references/examples.md`.
 
@@ -43,6 +43,10 @@ Examples: `references/examples.md`.
 - `no-mistakes` runs an **early destructive plan scan** before long build/test/review. Tier B/C must be cleared **up front**, not after a long gate.
 - Gate green never authorizes Tier C.
 - When executing a delete/wipe/force/history step during ship or auto-fix, follow this skill.
+
+## What the hooks cannot see
+
+Cursor `beforeShellExecution`, Claude `PreToolUse`, and the opt-in git `pre-push` template share `machine/policy/Test-DestructiveCommand.ps1`. They only see shell commands or ref updates. An edit, a write tool, or a GUI delete never hits them. The Tier C phrase in this skill is still required for those paths.
 
 ## Agent checklist
 

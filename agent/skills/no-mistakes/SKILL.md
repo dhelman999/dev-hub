@@ -17,8 +17,12 @@ Cursor-native pre-ship validation. Inspired by
 [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes); the Go
 git-proxy binary is **not** required (see `references/upstream-tool.md`).
 
-**Default:** when about to commit (if shipping), push, or open a PR after agent
-work, **run this gate** unless the user explicitly bypasses.
+**When it runs.** Read `run` from this skill's config (`default` unless a file overrides it).
+
+- `default` — about to commit (if shipping), push, or open a PR after agent work: **run this gate** unless the user explicitly bypasses.
+- `on-request` — do **not** run on ship, push, or PR. Run only when they name no-mistakes, the soft gate, or `/no-mistakes`. Ack the skip in one line when you ship without it.
+
+`destructive-actions` still applies when the gate does not run.
 
 **Prefer this over Cursor "Agent review on commit"** (Quick/Deep auto-review).
 Keep that product setting **off** — quality control goes through this soft
@@ -89,8 +93,8 @@ Load `references/finding-classes.md`.
 ## Soft gate steps
 
 Load `references/soft-gate.md`. **Run-then-report** (not a per-step wizard).
-After intent: **ground** load-bearing assumptions (skill `grounding`, never a
-stop), then the **early destructive plan scan** (`destructive-actions`) before
+After intent: **ground** load-bearing assumptions (skill `grounding`: block
+on a high-stakes miss, assume and continue when the stake is low), then the **early destructive plan scan** (`destructive-actions`) before
 build/test/review. Pause for **ask-you**, Tier B/C destructive permission, or
 the **5-cycle** auto-fix cap. Interactive step-by-step only if the user asks
 for that run.
@@ -101,7 +105,7 @@ confirmed secrets or PII. Then skip §5 (`Diff review: skipped-early-safety`);
 do not launch a reviewer for a second look. Default: **newest Grok** on
 this session’s Task `model` list (prefer `fast` of that same version if
 listed). Else newest Composer. Escalate to the **newest** Claude Opus
-thinking tier only for unusually hard reviews. Never pin a numeric slug
+thinking tier only when Risk is high or the diff touches security. Never pin a numeric slug
 in this skill — slugs go stale. Never pick an older Grok (e.g. 4.5) when
 a newer one (e.g. 4.6) is on the list.
 
@@ -110,6 +114,7 @@ a newer one (e.g. 4.6) is on the list.
 | Need | Read |
 |------|------|
 | Checklist, build/test discovery, outcome format | `references/soft-gate.md` |
+| This skill's config keys only | `powershell -NoProfile -File C:\Projects\dev-hub\machine\Read-DevHubConfig.ps1 -Section no-mistakes -ProjectRoot <repo>` when a user or project config file exists. Defaults: `run=default`, `risk_default=low`, `security_review=skipped` |
 | auto-fix vs ask-you vs no-op | `references/finding-classes.md` |
 | Deletes / wipes / force-push / history rewrite | Skill `destructive-actions` |
 | Kun binary install later | `references/upstream-tool.md` |

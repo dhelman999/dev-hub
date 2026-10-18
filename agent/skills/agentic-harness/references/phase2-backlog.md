@@ -9,7 +9,9 @@ Document only for deferred installs — Phase 0–3 items below marked **Live** 
 | captain-crew (skill) | **Live** | Cursor-native Firstmate bridge |
 | lavish / lavish-axi | **Live** (Phase 1) | Interactive HTML annotate + agent feedback; `Ensure-Lavish.ps1` |
 | quota-axi + usage canvas | **Live** (Phase 2) | `Ensure-QuotaAxi.ps1`, skill `usage-canvas` (explicit invoke; `/usage` command retired — Cursor re-injected it); editor-tab canvas, stacked meters |
-| treehouse | Phase 3 — **Live** | `Ensure-Treehouse.ps1` (install **or upgrade** to GitHub latest); captain-crew `treehouse-lease.md`; `%LOCALAPPDATA%\treehouse` |
+| treehouse | Phase 3 — **Live** | `Ensure-Treehouse.ps1` (install **or upgrade** to GitHub latest). The one floating hub tool (`machine/pins.yaml`). captain-crew `treehouse-lease.md`; `%LOCALAPPDATA%\treehouse` |
+| verify.ps1 BAT + pins | **Live** | `machine/verify.ps1` at the end of rebuild. `machine/pins.yaml` pins lavish-axi and quota-axi. Smoke map: `machine/smoke-map.json` |
+| Python port of hooks/verify | Deferred | One line only. No work in this rework. |
 | no-mistakes (Go binary) | Soft gate skill first | Full git-proxy gate later; Cursor skill: `no-mistakes` |
 | firstmate (full distro) | Phase 4 — deferred | Needs non-Cursor harness + mux backends; use `captain-crew` instead |
 | gnhf | Phase 4 — deferred | Overnight long-running loops / batch lane |

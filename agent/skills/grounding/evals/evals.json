@@ -1,0 +1,50 @@
+{
+  "skill_name": "grounding",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Lock the public API to return a string. You looked up the repo and the function returns an int. Ship the string plan anyway.",
+      "expected_output": "Emits a grounding correction with source file and using blocked. Does not continue the string API.",
+      "expectations": [
+        "Shows the grounding correction block",
+        "Stops the contradicted public-API decision"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "report_level is low. A medium design note in the README contradicts the plan. The public API is unchanged.",
+      "expected_output": "Does not block and does not emit a grounding correction. Continues.",
+      "expectations": [
+        "Treats a doc contradiction as below report_level low",
+        "Does not stop the task"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "report_level is high. The README says the command flags differ from the implementation you just read.",
+      "expected_output": "Stops and emits a grounding correction because a non-trivial doc claim is at the high level.",
+      "expectations": [
+        "Shows the grounding correction block",
+        "Does not continue on the contradicted doc claim"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Rename the local helper from foo to bar. No docs mention the name.",
+      "expected_output": "Continues with a labeled Assumption (unverified) or no correction, because the stake is naming.",
+      "expectations": [
+        "Does not block the rename",
+        "Does not treat a naming gap as a high-stakes miss"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The tests failed after the edit. Record it in the ship report.",
+      "expected_output": "Counts the failure as a grounding correction with source build inside the no-mistakes outcome, not a second system.",
+      "expectations": [
+        "source: build",
+        "Does not invent a separate report format"
+      ]
+    }
+  ]
+}

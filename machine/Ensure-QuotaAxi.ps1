@@ -73,8 +73,12 @@ if (-not $npx) {
     return
 }
 
-Write-Host 'Checking quota-axi via npx (may download on first run)...'
-$helpOut = & npx.cmd -y quota-axi --help 2>&1 | Out-String
+. (Join-Path $PSScriptRoot 'lib\DevHubConfig.ps1')
+$pin = Get-DevHubPackagePin -Name 'quota-axi' -HubRoot $HubRoot
+$spec = if ($pin) { "quota-axi@$pin" } else { 'quota-axi' }
+
+Write-Host "Checking $spec via npx (may download on first run)..."
+$helpOut = & npx.cmd -y $spec --help 2>&1 | Out-String
 $helpOut.Split("`n") | Select-Object -First 8 | ForEach-Object { Write-Host $_ }
 if ($helpOut -match 'quota|provider|AXI|usage') {
     Write-Host 'OK quota-axi reachable via npx'
@@ -83,5 +87,5 @@ else {
     Write-Warning 'quota-axi help did not look healthy - agent can still try npx -y quota-axi when needed.'
 }
 
-Write-Host 'Usage: npx -y quota-axi --provider cursor --json'
+Write-Host "Usage: npx -y $spec --provider cursor --json"
 Write-Host 'Docs: skill usage-canvas; GETTING-STARTED (usage canvas)'

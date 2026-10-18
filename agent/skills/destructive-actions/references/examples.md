@@ -21,6 +21,8 @@
 - `gh repo delete <owner>/<repo>`
 - Recursively delete a whole projects/hub tree or wipe a user profile
 - `git push --force` / `--force-with-lease` to `main` / `master` / `develop`
+- `git push origin --delete main` or `git push origin :main` (same for `master` / `develop`)
+- `git branch -D main` (same for `master` / `develop`)
 - `git filter-branch` / history rewrite already pushed to default branch
 - Drop production database / wipe prod data
 

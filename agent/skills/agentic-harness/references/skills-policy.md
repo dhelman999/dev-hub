@@ -27,7 +27,8 @@ Canonical directory: `C:\Projects\dev-hub\agent\skills`
 - `stack-context` (unfamiliar language/stack: detect, pin verify loop, prune rule packs; `/stack-context`)
 - `agentic-harness`
 - `context-engineering` (cost / cache / retrieval / phase routing)
-- `grounding` (risk-based RAG / assumption trail; not a hard gate)
+- `grounding` (stake classifier: block on a high-stakes miss, labeled assumption otherwise)
+- `handoff` / `pickup` (disk session file; `/handoff` `/pickup`; do not compact)
 - `captain-crew` (Cursor-native parallel captain/crew)
 - `lavish` (HTML annotate review via lavish-axi; **explicit invoke** `/lavish`; upstream kunchenguid)
 - `usage-canvas` (Cursor quota meters via quota-axi; explicit invoke; `/usage` slash retired)

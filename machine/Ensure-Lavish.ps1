@@ -44,9 +44,13 @@ if (-not $npx) {
     return
 }
 
-# Cheap reachability check (may download package first time).
-Write-Host 'Checking lavish-axi via npx (may download on first run)...'
-$helpOut = & npx.cmd -y lavish-axi --help 2>&1 | Out-String
+. (Join-Path $PSScriptRoot 'lib\DevHubConfig.ps1')
+$pin = Get-DevHubPackagePin -Name 'lavish-axi' -HubRoot $HubRoot
+$spec = if ($pin) { "lavish-axi@$pin" } else { 'lavish-axi' }
+
+# Cheap reachability check (may download the pinned package first time).
+Write-Host "Checking $spec via npx (may download on first run)..."
+$helpOut = & npx.cmd -y $spec --help 2>&1 | Out-String
 $helpOut.Split("`n") | Select-Object -First 8 | ForEach-Object { Write-Host $_ }
 if ($helpOut -match 'lavish|description|playbooks') {
     Write-Host 'OK lavish-axi reachable via npx'

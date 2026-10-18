@@ -91,3 +91,7 @@ Same principles apply with Claude Code, Codex, or internal agents:
 - Measure usage when the platform allows
 
 Hub layout specifics stay in skill `agentic-harness`.
+
+## Config
+
+When a user or project config file exists, read only the `context-engineering` keys via `powershell -NoProfile -File C:\Projects\dev-hub\machine\Read-DevHubConfig.ps1 -Section context-engineering -ProjectRoot <repo>`. Default retrieval cap is 4 documents. Do not load other sections. `verify.ps1` enforces the always-on size caps; this skill is the procedure.

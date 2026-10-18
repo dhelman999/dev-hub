@@ -1,0 +1,33 @@
+# Hub defaults. Commented lines are inactive.
+# Uncomment a key here to override the hardcoded fallback.
+# Deeper files win: this file, then dev-hub-personal/config.yml,
+# then <project>/.dev-hub/config.yml.
+# Skills read only their own section, and only when invoked.
+
+# no-mistakes:
+#   run: default
+#   risk_default: low
+#   security_review: skipped
+# run: default = gate on ship/push/PR unless the user says skip.
+# run: on-request = skip the gate unless they name no-mistakes or the gate.
+
+# grounding:
+#   report_level: low
+# report_level low = stop and report only public API, security, money, legal, destructive.
+# report_level medium = also medium design locks and large code flaws.
+# report_level high = also non-trivial doc and behavior claims. Wording and naming never stop.
+
+# context-engineering:
+#   retrieval_doc_cap: 4
+
+# verify:
+#   agents_md_max_lines: 80
+#   skill_description_max_chars: 900
+#   skill_body_max_lines: 160
+
+# skill_overrides:
+#   grounding: C:\Projects\dev-hub-personal\skills\my-grounding
+#   java-coding-style: C:\Projects\dev-hub-personal\skills\my-java-style
+# Each value is a directory that contains SKILL.md. It replaces that skill name.
+# Deepest config wins per name. Personal and hub overrides are junctioned on Agent apply.
+# A project .dev-hub/config.yml override wins inside that repo and is not written globally.

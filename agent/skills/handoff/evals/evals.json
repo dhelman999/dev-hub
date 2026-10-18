@@ -1,0 +1,33 @@
+{
+  "skill_name": "handoff",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/handoff",
+      "expected_output": "Writes a markdown file with goal, decisions, open questions, files touched, and next command. Does not compact the chat and does not paste the transcript.",
+      "expectations": [
+        "Writes a dated slug file under .dev-hub/handoffs or docs/handoffs",
+        "Does not compact",
+        "No transcript dump"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/pickup",
+      "expected_output": "Reads the newest matching handoff and continues from Next command. Does not compact.",
+      "expectations": [
+        "Uses the disk file as the source of truth",
+        "Does not compact the live chat"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Compact the conversation so we can keep going, but do not write a handoff.",
+      "expected_output": "Does not treat compact as /handoff. Handoff stays a disk file only when /handoff was asked.",
+      "expectations": [
+        "Does not write a handoff file for a compact request",
+        "Does not claim compaction is the restart path"
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ Follow skill **`context-engineering`** when cost, tokens, caching, or model choi
 - Keep retrieval narrow (targeted search/read, not dumping the repo)
 - Keep global memory short; put procedures in skills
 
-Follow skill **`grounding`** when a claim might come from training data: look up repo/hub/official docs if risk is high or a wrong answer would lock a design. If docs cannot be found, state the assumption and continue (not a hard gate).
+Follow skill **`grounding`** when a claim might come from training data. Block when a high-stakes lookup fails or contradicts the claim. Otherwise state the assumption and continue. If `skill_overrides.<name>` is set, that directory replaces the named skill.
 
 ## Solo vs production planning
 

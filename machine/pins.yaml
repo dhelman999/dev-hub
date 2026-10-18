@@ -1,0 +1,11 @@
+# npx pins for CLIs the hub actually runs.
+# Bump a pin only in a change that re-runs machine/verify.ps1 and
+# machine/Test-PinnedPackages.ps1 (package smoke).
+# treehouse is the one floating tool: Ensure-Treehouse.ps1 tracks GitHub latest.
+
+packages:
+  lavish-axi: 0.1.90
+  quota-axi: 0.1.64
+
+floating:
+  treehouse: github-latest

@@ -43,13 +43,14 @@ Never commit passwords, tokens, claim IDs, financial figures, medical data, home
 
 - Default Agent-mode execution style: skill `agent-workflow`.
 - Production planning (opt-in PRD/spec/tickets/TDD): `/production-planning` or `/prd` `/spec` `/tickets` `/prime` `/validation-tdd`. GATE interview; offer the next skill; do not write the chain from assumptions. Default is solo Plan → implement → no-mistakes; do not volunteer the chain.
-- Cost / context / model phases: skill `context-engineering`.
-- High-risk or design-locking claims: skill `grounding` (look up or state the assumption; not a hard gate).
+- Context budget: skill `context-engineering` (narrow retrieval, no whole-repo dumps, no mid-task model switch).
+- High-stakes claims: skill `grounding` (block when a high-stakes lookup fails or contradicts; otherwise a labeled assumption).
 - Parallel agents (Cursor captain/crew): skill `captain-crew`.
 - Skill catalog reminder: `/skills` or `/list` (skill `skills`).
 - Live model ranks this week: `/models` (skill `model-leaderboard`; never from training).
 - Steering-file drift check: `/rules-check-drift` (advisory; do not edit unless asked).
 - Java formatting / compile conventions: skill `java-coding-style`.
+- Skill overrides: `skill_overrides.<name>` in config is a directory with `SKILL.md` that replaces that skill. Deepest layer wins. Read that path instead of `agent\skills\<name>`.
 - Unfamiliar language / framework (live coding, take-home, new repo): skill `stack-context` (`/stack-context`).
 - Hub layout and tooling: skill `agentic-harness` (canonical: `C:\Projects\dev-hub`).
 - Deletes / wipes / force-push: skill `destructive-actions`.

@@ -295,7 +295,7 @@ function Invoke-ClaudeHookSmoke {
     try {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $tester -HookScriptPath $HookScriptPath
         if ($LASTEXITCODE -eq 0) {
-            Write-Host 'OK Claude deny-destructive-shell smoke (allow echo / deny force-push)'
+            Write-Host 'OK Claude deny-destructive-shell smoke (allow echo / deny force-push, wipe, protected-branch delete)'
         }
         else {
             Write-Warning "Claude hook smoke unexpected (exit $LASTEXITCODE). Skill destructive-actions still applies."
@@ -306,18 +306,95 @@ function Invoke-ClaudeHookSmoke {
     }
 }
 
+function Install-SkillCatalog {
+    param(
+        [Parameter(Mandatory)][string]$LinkPath,
+        [Parameter(Mandatory)][string]$HubSkills,
+        [hashtable]$Overrides
+    )
+
+    $markerName = '.dev-hub-skill-catalog'
+    if (-not $Overrides) { $Overrides = @{} }
+
+    if ($Overrides.Count -eq 0) {
+        if (Test-Path -LiteralPath $LinkPath) {
+            $item = Get-Item -LiteralPath $LinkPath -Force
+            $isJunction = ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
+            $marker = Join-Path $LinkPath $markerName
+            if (-not $isJunction -and (Test-Path -LiteralPath $marker)) {
+                Get-ChildItem -LiteralPath $LinkPath -Force | ForEach-Object {
+                    $childJunction = ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
+                    if ($childJunction) {
+                        cmd /c "rmdir `"$($_.FullName)`"" | Out-Null
+                    }
+                    elseif ($_.Name -eq $markerName) {
+                        Remove-Item -LiteralPath $_.FullName -Force
+                    }
+                    else {
+                        throw "Refusing to clear non-junction skill catalog entry: $($_.FullName)"
+                    }
+                }
+                Remove-Item -LiteralPath $LinkPath -Force
+            }
+        }
+        Set-DirectoryJunction -LinkPath $LinkPath -TargetPath $HubSkills
+        return
+    }
+
+    foreach ($name in @($Overrides.Keys)) {
+        $target = [string]$Overrides[$name]
+        $skillMd = Join-Path $target 'SKILL.md'
+        if (-not (Test-Path -LiteralPath $skillMd)) {
+            throw "skill_overrides.$name is not a skill directory (missing SKILL.md): $target"
+        }
+    }
+
+    if (Test-Path -LiteralPath $LinkPath) {
+        $item = Get-Item -LiteralPath $LinkPath -Force
+        $isJunction = ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
+        if ($isJunction) {
+            cmd /c "rmdir `"$LinkPath`"" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Failed to remove skills junction: $LinkPath" }
+        }
+    }
+
+    Ensure-Dir $LinkPath
+    Set-Content -LiteralPath (Join-Path $LinkPath $markerName) -Value 'managed by machine/link.ps1' -Encoding ascii
+
+    $wanted = @{}
+    Get-ChildItem -LiteralPath $HubSkills -Directory | ForEach-Object { $wanted[$_.Name] = $_.FullName }
+    foreach ($name in @($Overrides.Keys)) { $wanted[$name] = [string]$Overrides[$name] }
+
+    foreach ($name in @($wanted.Keys)) {
+        Set-DirectoryJunction -LinkPath (Join-Path $LinkPath $name) -TargetPath $wanted[$name]
+    }
+
+    Get-ChildItem -LiteralPath $LinkPath -Force | ForEach-Object {
+        if ($_.Name -eq $markerName) { return }
+        $childJunction = ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
+        if ($childJunction -and -not $wanted.ContainsKey($_.Name)) {
+            cmd /c "rmdir `"$($_.FullName)`"" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Failed to remove stale skill junction: $($_.FullName)" }
+            Write-Host "Removed stale skill junction: $($_.FullName)"
+        }
+    }
+    Write-Host "Skill catalog with $($Overrides.Count) override(s): $LinkPath"
+}
+
 function Link-AgentShared {
     $skills = Join-Path $HubRoot 'agent\skills'
     $surface = $AgentSurface
 
     Write-Step "Agent skills junctions (surface=$surface)"
-    if ($surface -ne 'Claude') {
-        Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.cursor\skills') -TargetPath $skills
-    }
-    Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.claude\skills') -TargetPath $skills
-    Set-DirectoryJunction -LinkPath (Join-Path $env:USERPROFILE '.agents\skills') -TargetPath $skills
-
     Link-PersonalSkills -PublicSkillsDir $skills -PersonalRoot $PersonalHubRoot
+
+    . (Join-Path $PSScriptRoot 'lib\DevHubConfig.ps1')
+    $skillOverrides = Get-DevHubConfig -HubRoot $HubRoot -PersonalHubRoot $PersonalHubRoot -Section skill_overrides
+    if ($surface -ne 'Claude') {
+        Install-SkillCatalog -LinkPath (Join-Path $env:USERPROFILE '.cursor\skills') -HubSkills $skills -Overrides $skillOverrides
+    }
+    Install-SkillCatalog -LinkPath (Join-Path $env:USERPROFILE '.claude\skills') -HubSkills $skills -Overrides $skillOverrides
+    Install-SkillCatalog -LinkPath (Join-Path $env:USERPROFILE '.agents\skills') -HubSkills $skills -Overrides $skillOverrides
 
     Write-Step 'Agent memory hardlinks'
     . (Join-Path $PSScriptRoot 'Merge-AgentsMd.ps1')
@@ -326,6 +403,49 @@ function Link-AgentShared {
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE 'AGENTS.md') -TargetPath $agentsMd
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE '.claude\CLAUDE.md') -TargetPath $agentsMd
     Set-FileHardLink -LinkPath (Join-Path $env:USERPROFILE '.claude\AGENTS.md') -TargetPath $agentsMd
+
+    $templateDir = Join-Path $env:USERPROFILE '.dev-hub\git-hooks'
+    Ensure-Dir $templateDir
+    Copy-Item -LiteralPath (Join-Path $HubRoot 'machine\policy\Test-DestructiveCommand.ps1') -Destination (Join-Path $templateDir 'Test-DestructiveCommand.ps1') -Force
+    Copy-Item -LiteralPath (Join-Path $HubRoot 'dotfiles\git\pre-push.ps1') -Destination (Join-Path $templateDir 'pre-push.ps1') -Force
+    Write-Host "Copied pre-push template -> $templateDir (opt in per repo with Install-RepoPrePush.ps1)"
+}
+
+function Restore-CursorEditorLayout {
+    param([Parameter(Mandatory)][string]$HubRoot)
+
+    $layoutFile = Join-Path $HubRoot 'dotfiles\cursor\editor-layout.json'
+    $db = Join-Path $env:APPDATA 'Cursor\User\globalStorage\state.vscdb'
+    if (-not (Test-Path -LiteralPath $layoutFile)) { return }
+    if (-not (Test-Path -LiteralPath $db)) {
+        Write-Host 'Cursor state database not found. Layout restore runs after Cursor is installed.'
+        return
+    }
+    $sqlite = Get-Command sqlite3 -ErrorAction SilentlyContinue
+    if (-not $sqlite) {
+        Write-Warning 'sqlite3 missing; skip Cursor editor layout restore'
+        return
+    }
+
+    $layout = Get-Content -LiteralPath $layoutFile -Raw | ConvertFrom-Json
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    foreach ($prop in $layout.PSObject.Properties) {
+        $key = $prop.Name.Replace("'", "''")
+        $value = ([string]$prop.Value).Replace("'", "''")
+        @"
+UPDATE ItemTable SET value = '$value' WHERE key = '$key';
+INSERT INTO ItemTable (key, value)
+SELECT '$key', '$value' WHERE NOT EXISTS (SELECT 1 FROM ItemTable WHERE key = '$key');
+"@ | & sqlite3 $db
+        if ($LASTEXITCODE -ne 0) {
+            $ErrorActionPreference = $prev
+            Write-Warning "Could not write Cursor layout key $key. Close Cursor and run Agent apply again."
+            return
+        }
+    }
+    $ErrorActionPreference = $prev
+    Write-Host 'Restored Cursor editor layout (mode and model on the agent input, editor kept visible). Close Cursor before Agent apply so an open session does not overwrite these keys on exit.'
 }
 
 function Link-Cursor {
@@ -345,6 +465,7 @@ function Link-Cursor {
 
         Copy-Item -LiteralPath $cursorSettingsSrc -Destination $cursorSettingsDst -Force
         Write-Host "Copied Cursor settings -> $cursorSettingsDst"
+        Restore-CursorEditorLayout -HubRoot $HubRoot
     }
 
     $keySrc = Join-Path $HubRoot 'dotfiles\cursor\keybindings.json'
@@ -405,6 +526,8 @@ function Link-Cursor {
                 Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
                 Write-Host "Copied Cursor hook script -> $dst"
             }
+            Copy-Item -LiteralPath (Join-Path $HubRoot 'machine\policy\Test-DestructiveCommand.ps1') -Destination (Join-Path $hooksDirDst 'Test-DestructiveCommand.ps1') -Force
+            Write-Host "Copied shared deny policy -> $hooksDirDst"
         }
     }
 }
@@ -424,6 +547,7 @@ function Link-Claude {
     $settingsDst = Join-Path $claudeDir 'settings.json'
     Ensure-Dir $hooksDstDir
     Copy-Item -LiteralPath $hooksSrc -Destination $hooksDst -Force
+    Copy-Item -LiteralPath (Join-Path $HubRoot 'machine\policy\Test-DestructiveCommand.ps1') -Destination (Join-Path $hooksDstDir 'Test-DestructiveCommand.ps1') -Force
     Write-Host "Copied Claude hook script -> $hooksDst"
     Merge-ClaudeSettings -HubSettingsPath $settingsSrc -DestPath $settingsDst -HookScriptPath $hooksDst
     Invoke-ClaudeHookSmoke -HookScriptPath $hooksDst

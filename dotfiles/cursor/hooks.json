@@ -4,7 +4,7 @@
     "beforeShellExecution": [
       {
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./hooks/deny-destructive-shell.ps1",
-        "matcher": "git(\\.exe)?(\\s+\\S+)*\\s+push\\b|\\brm\\s|Remove-Item|rd\\s+/s|rmdir\\s+/s",
+        "matcher": "git(\\.exe)?(\\s+\\S+)*\\s+push\\b|git(\\.exe)?(\\s+\\S+)*\\s+branch\\b.*(\\s-[dD]\\b|--delete)|\\brm\\s|Remove-Item|rd\\s+/s|rmdir\\s+/s",
         "failClosed": true,
         "timeout": 8
       }

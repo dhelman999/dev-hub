@@ -53,7 +53,15 @@ function Ensure-ScoopPackage([string]$Name) {
 
     $installed = & scoop list 6>$null | Select-String -SimpleMatch $Name
     if ($installed) {
-        Write-Host "OK scoop: $Name"
+        Write-Step "scoop update $Name"
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & scoop update $Name
+        $code = $LASTEXITCODE
+        $ErrorActionPreference = $prev
+        if ($code -ne 0) {
+            Write-Warning "scoop update $Name exited $code"
+        }
         return
     }
 
@@ -84,7 +92,21 @@ function Ensure-WingetPackage {
 
     $list = & $winget list --id $Id --accept-source-agreements 2>$null | Out-String
     if ($list -match [regex]::Escape($Id)) {
-        Write-Host "OK winget: $Id"
+        Write-Step "winget upgrade $Id"
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & $winget upgrade --id $Id -e --accept-package-agreements --accept-source-agreements
+        $code = $LASTEXITCODE
+        $ErrorActionPreference = $prev
+        if ($code -eq 0) {
+            Write-Host "OK winget upgraded: $Id"
+        }
+        elseif ($code -eq -1978335189) {
+            Write-Host "OK winget: $Id (already latest)"
+        }
+        else {
+            Write-Warning "winget upgrade $Id failed (exit $code). Close the app if it is running and re-run rebuild."
+        }
         return
     }
 
@@ -243,3 +265,8 @@ switch ($Target) {
 
 Write-Step "rebuild.ps1 complete ($Target, surface=$AgentSurface)"
 Write-Host "Hub: $HubRoot"
+
+& (Join-Path $PSScriptRoot 'verify.ps1') -HubRoot $HubRoot -PersonalHubRoot $PersonalHubRoot
+if ($LASTEXITCODE -ne 0) {
+    throw "verify.ps1 failed (BAT). Rebuild applied, but the machine check is red."
+}

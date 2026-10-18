@@ -75,8 +75,9 @@ Any change to the machine/agent harness must be hub-backed so `bootstrap` / `reb
 - Memory: `~\AGENTS.md` hard-linked to `dev-hub-personal\generated\AGENTS.md` when overlay exists, else public `agent\AGENTS.md`
 - Cursor rules: `dotfiles\cursor\rules\*.mdc` → `~\.cursor\rules\` on Agent apply
 - Cursor slash commands: `dotfiles\cursor\commands\*.md` → `~\.cursor\commands\`
-- Cursor user hooks: `dotfiles\cursor\hooks.json` + `hooks\` → `~\.cursor\` (Both or Cursor; force-push / mass-rm backstop; chat still uses skill `destructive-actions`)
-- Claude Code hooks: `dotfiles\claude\` → `~\.claude\hooks\` + merge `hooks` into `~\.claude\settings.json` (Both or Claude). Lavish still applies. Canvas / `/usage` / `/models` stay Cursor-only.
+- Cursor user hooks: `dotfiles\cursor\hooks.json` + `hooks\` plus shared `machine\policy\Test-DestructiveCommand.ps1` (Both or Cursor; force-push / mass-rm backstop; chat still uses skill `destructive-actions`)
+- Claude Code hooks: `dotfiles\claude\` plus the same policy file (Both or Claude). Lavish still applies. Canvas / `/usage` / `/models` stay Cursor-only.
+- BAT: `machine\verify.ps1` (end of rebuild). Pre-push template is opt-in via `Install-RepoPrePush.ps1`. Pins: `machine\pins.yaml`.
 - Voice: OpenWhispr soft-checked (manual install if missing); checklist in `agent\OPENWHISPR-SETUP.md`
 - Terminal: Cmder via `Install-Cmder.ps1` + configs in `dotfiles\cmder`; `Update-Clink.ps1` on that path (not on `-SkipPackages`); Hack Nerd Font + classic context menu on Dev apply
 - Do **not** `npx skills add … --all` or install unevaluated “magic” skill packs

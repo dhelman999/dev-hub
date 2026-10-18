@@ -2,7 +2,7 @@
 
 ## Clean machine
 
-1. Install Git (and optionally [GitHub CLI](https://cli.github.com/)) if you do not already have them.
+1. Install Git and Node.js LTS if you do not already have them. Winget is expected on Windows; the script uses it for the rest. GitHub CLI is optional (rebuild installs it when winget is present).
 2. Create roots (or let bootstrap do it):
    - `C:\Programs`
    - `C:\Projects`
@@ -45,6 +45,8 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 | **OpenWhispr** | Install yourself; rebuild only detects and points at `agent\OPENWHISPR-SETUP.md` |
 | **IntelliJ / Toolbox** | Install yourself; see [PATHS.md](PATHS.md) |
 | **Cursor Attribution / Agent Review** | Set once in Cursor Settings (not automated) |
+| **Cursor** | Install yourself. Close Cursor before Agent apply. |
+| **Cursor editor layout** | Restored from `dotfiles\cursor\editor-layout.json` into Cursor's state database on Agent apply, after Cursor is installed. Close Cursor first so the running app does not overwrite the keys on exit. |
 | **Claude Code CLI** | Install yourself; `Ensure-ClaudeCode.ps1` only detects. Provider env (Bedrock, ZDR) is not set by this hub; check `/status`. |
 | **Scoop** | Optional; `irm get.scoop.sh \| iex` then re-run Dev without `-SkipPackages` for ripgrep/fd/jq/… |
 
@@ -87,7 +89,11 @@ Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface
 | Cmder look / aliases | tweak live Cmder, then `Capture-Cmder.ps1` | Commit `dotfiles\cmder` |
 | Cursor always-on rules | `dotfiles\cursor\rules\` | `rebuild -Target Agent -SkipPackages` |
 | Claude Code hooks / settings | `dotfiles\claude\` | same Agent rebuild (`-AgentSurface Both` or `Claude`); merges `hooks` into `~\.claude\settings.json` |
-| Cursor slash commands (`/skills`, `/list`, `/models`, `/rules-check-drift`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills`. Do not re-add `/usage`. |
+| Cursor slash commands (`/skills`, `/list`, `/models`, `/rules-check-drift`, `/handoff`, `/pickup`, `/stack-context`, `/production-planning`, `/prd`, `/spec`, `/tickets`, `/prime`, `/validation-tdd`) | `dotfiles\cursor\commands\` | same Agent rebuild; also skill `skills`. Do not re-add `/usage`. |
+| Machine BAT | `machine\verify.ps1` | Runs at the end of rebuild. Also `machine\Invoke-HarnessTests.ps1 -Profile bat\|smoke\|full` |
+| Deny policy | `machine\policy\Test-DestructiveCommand.ps1` | Cursor and Claude hooks dot-source it. Pre-push is opt-in: `machine\Install-RepoPrePush.ps1 -Repo <clone>`. It replaces an existing hook and warns when that hook differs from the hub template. |
+| Config layers | `machine\config.defaults.yml`, optional `dev-hub-personal\config.yml`, `<repo>\.dev-hub\config.yml` | Commented keys are inactive. Skills read their own section when invoked. `skill_overrides.<name>` is a directory with `SKILL.md` that replaces that skill; deepest path wins |
+| npx pins | `machine\pins.yaml` | lavish-axi and quota-axi must match npm latest (verify fails when a pin is behind). treehouse stays GitHub latest. winget and scoop packages upgrade on rebuild |
 | Production planning (opt-in) | skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd`, `production-planning` | Explicit invoke only; default is solo Plan → implement → no-mistakes |
 | Harness Excalidraw (two-loop, no-mistakes) | `docs\diagrams\` | Public; work/interview boards stay in `dev-hub-personal\diagrams\` |
 

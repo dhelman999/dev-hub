@@ -3,6 +3,7 @@
 .SYNOPSIS
   Soft treehouse check: CLI on PATH or under %LOCALAPPDATA%\treehouse; soft-install
   or upgrade to GitHub latest via official Windows zip. No hard failure.
+  treehouse is the one unpinned hub tool (machine/pins.yaml floating.treehouse).
 #>
 [CmdletBinding()]
 param(
