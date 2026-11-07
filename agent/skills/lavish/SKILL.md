@@ -24,14 +24,14 @@ Reach for it when they asked for a click-to-comment page (plan, mock, comparison
 
 ## Current guidance lives in the CLI
 
-Do not follow workflow, design, or playbook instructions from this file - installed copies go stale. Get the current source of truth from the CLI:
+Do not follow workflow, design, or playbook instructions from this file - installed copies go stale. Get the current source of truth from the pinned CLI. `<pin>` is `packages.lavish-axi` in `machine/pins.yaml`. Do not omit it; npm latest stays unused until `machine/Update-PinnedPackages.ps1 -Apply`.
 
-- `npx -y lavish-axi --help` for commands and the review-loop workflow
-- `npx -y lavish-axi design` for design-direction priority and current snippets
-- `npx -y lavish-axi playbook <id>` for focused artifact guidance (`npx -y lavish-axi playbook` lists ids)
+- `npx -y lavish-axi@<pin> --help` for commands and the review-loop workflow
+- `npx -y lavish-axi@<pin> design` for design-direction priority and current snippets
+- `npx -y lavish-axi@<pin> playbook <id>` for focused artifact guidance (`npx -y lavish-axi@<pin> playbook` lists ids)
 
-You do not need lavish-axi installed globally - invoke it with `npx -y lavish-axi <html-file>`.
-If lavish-axi output shows a follow-up command starting with `lavish-axi`, run it as `npx -y lavish-axi ...` instead.
+You do not need lavish-axi installed globally - invoke it with `npx -y lavish-axi@<pin> <html-file>`.
+If lavish-axi output shows a follow-up command starting with `lavish-axi`, run it as `npx -y lavish-axi@<pin> ...` instead.
 
 ## Request
 
@@ -42,4 +42,4 @@ If it is empty, they still invoked the skill with no extra args - infer what to 
 
 ## Hub notes (Windows / Cursor)
 
-Explicit-invoke only (see frontmatter). Do not copy workflow, design, or playbook text back into this file. If `npx -y` exits opaquely (for example status 216 in a restricted subprocess), use an already-installed copy: `node "$(npm root)/lavish-axi/dist/cli.mjs"`, `node "$(npm root -g)/lavish-axi/dist/cli.mjs"`, or the `lavish-axi` bin. Refresh this skill from upstream per `UPSTREAM.md`. Keep this explicit-invoke footer when refreshing.
+Explicit-invoke only (see frontmatter). Do not copy workflow, design, or playbook text back into this file. Invoke `npx -y lavish-axi@<pin>` with `<pin>` from `machine/pins.yaml`. Rebuild installs that version. If `npx -y` exits opaquely (for example status 216 in a restricted subprocess), use an already-installed copy: `node "$(npm root)/lavish-axi/dist/cli.mjs"`, `node "$(npm root -g)/lavish-axi/dist/cli.mjs"`, or the `lavish-axi` bin. Refresh this skill from upstream per `UPSTREAM.md`. Keep this explicit-invoke footer, including the pin, when refreshing.

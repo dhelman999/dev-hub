@@ -219,11 +219,11 @@ else {
         elseif ($pinned -ne $pin) {
             Add-Fail "$name pin $pin does not match npm view"
         }
-        elseif ($latestText -and $latestText -ne $pin) {
-            Add-Fail "$name pin $pin is behind latest $latestText. Bump machine/pins.yaml, then re-run verify.ps1 and Test-PinnedPackages.ps1."
-        }
         else {
-            Add-Ok "$name pin $pin is latest"
+            Add-Ok "$name pin $pin is on npm"
+            if ($latestText -and $latestText -ne $pin) {
+                Write-Host "WARN $name pin $pin is behind npm latest $latestText. Rebuild keeps this pin. Update with .\machine\Update-PinnedPackages.ps1 -Apply"
+            }
         }
     }
 }

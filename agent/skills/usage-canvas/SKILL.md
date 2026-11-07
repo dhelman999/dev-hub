@@ -35,7 +35,8 @@ Cursor may attach a hidden `/usage` `<cursor_commands>` block to later turns (an
 
 ## Workflow
 
-1. Ensure CLI path: `npx -y quota-axi --provider cursor --json`
+1. Ensure CLI path: `npx -y quota-axi@<pin> --provider cursor --json`
+   - `<pin>` is `packages.quota-axi` in `machine/pins.yaml`. Do not omit it. Rebuild installs that version. A newer npm release stays unused until `machine/Update-PinnedPackages.ps1 -Apply`.
    - Needs **Node** + `sqlite3` on PATH (Cursor auth reads `state.vscdb`).
      Soft-checked by the hub Ensure script when that harness is present.
 2. Parse JSON: for provider `cursor`, read each window’s `id`, `label`, `percentUsed`, `percentRemaining`, `resetsAt`.
@@ -50,9 +51,9 @@ Cursor may attach a hidden `/usage` `<cursor_commands>` block to later turns (an
 
 ## Commands
 
-- Prefer: `npx -y quota-axi --provider cursor --json`
-- Auth probe only: `npx -y quota-axi auth --provider cursor`
-- Help: `npx -y quota-axi --help`
+- Prefer: `npx -y quota-axi@<pin> --provider cursor --json`
+- Auth probe only: `npx -y quota-axi@<pin> auth --provider cursor`
+- Help: `npx -y quota-axi@<pin> --help`
 
 ## Do not
 

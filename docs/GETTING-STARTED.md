@@ -63,7 +63,7 @@ Details: [PERSONAL-HUB.md](PERSONAL-HUB.md).
 
 `-AgentSurface Both|Cursor|Claude` (default **Both**) is ignored for `-Target Dev`. Claude-only skips `~\.cursor\skills` and Cursor AppData copies. Per-repo `CLAUDE.md` (`@AGENTS.md`) is not stamped by rebuild; use `.\machine\New-ProjectClaudeMd.ps1` in a clone.
 
-Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface. Cursor Canvas (`usage-canvas`, `/models`) does not.
+Lavish (skill `lavish`, `npx -y lavish-axi@<pin>` from `machine\pins.yaml`) still applies on the Claude surface. Cursor Canvas (`usage-canvas`, `/models`) does not.
 
 `-SkipPackages` skips winget, scoop, `Install-Cmder` (and therefore **Update-Clink**), and Hack Nerd Font. To refresh Clink without a full package pass:
 
@@ -81,7 +81,7 @@ Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface
 | Context / cost playbook | skill `context-engineering` | Live under `agent\skills\` |
 | Risk-based RAG / assumptions | skill `grounding` | Live under `agent\skills\` |
 | Parallel captain/crew | skill `captain-crew` | Live; full Firstmate deferred |
-| Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi` | Explicit invoke (`/lavish`); soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
+| Interactive HTML review (Lavish) | skill `lavish` + `npx -y lavish-axi@<pin>` | Explicit invoke (`/lavish`); pin from `machine\pins.yaml`; soft-checked by `Ensure-Lavish.ps1` on Agent rebuild |
 | Cursor usage canvas | skill `usage-canvas` | Soft-checked by `Ensure-QuotaAxi.ps1`; needs Node + sqlite3. Ask in chat. `/usage` slash command retired (Cursor leaked it into later turns). |
 | Live model ranks | skill `model-leaderboard` + `/models` | Live WebSearch each invoke; canvas `model-leaderboard.canvas.tsx` |
 | Rules-file drift | skill `rules-check-drift` + `/rules-check-drift` | Advisory; do not edit unless asked |
@@ -93,7 +93,7 @@ Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface
 | Machine BAT | `machine\verify.ps1` | Runs at the end of rebuild. Also `machine\Invoke-HarnessTests.ps1 -Profile bat\|smoke\|full` |
 | Deny policy | `machine\policy\Test-DestructiveCommand.ps1` | Cursor and Claude hooks dot-source it. Pre-push is opt-in: `machine\Install-RepoPrePush.ps1 -Repo <clone>`. It replaces an existing hook and warns when that hook differs from the hub template. |
 | Config layers | `machine\config.defaults.yml`, optional `dev-hub-personal\config.yml`, `<repo>\.dev-hub\config.yml` | Commented keys are inactive. Skills read their own section when invoked. `skill_overrides.<name>` is a directory with `SKILL.md` that replaces that skill; deepest path wins |
-| npx pins | `machine\pins.yaml` | lavish-axi and quota-axi must match npm latest (verify fails when a pin is behind). treehouse stays GitHub latest. winget and scoop packages upgrade on rebuild |
+| npx pins | `machine\pins.yaml` | Rebuild installs that lavish-axi and quota-axi version. A newer npm release warns and does not fail verify. Bump with `.\machine\Update-PinnedPackages.ps1 -Apply`. treehouse stays GitHub latest. winget and scoop packages upgrade on rebuild |
 | Production planning (opt-in) | skills `prd`, `spec`, `slice-tickets`, `prime`, `validation-tdd`, `production-planning` | Explicit invoke only; default is solo Plan → implement → no-mistakes |
 | Harness Excalidraw (two-loop, no-mistakes) | `docs\diagrams\` | Public; work/interview boards stay in `dev-hub-personal\diagrams\` |
 
@@ -106,7 +106,7 @@ Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface
 
 ### Usage canvas (Phase 2)
 
-- Live meters: ask for usage / skill `usage-canvas` → `npx -y quota-axi --provider cursor --json` → `cursor-usage.canvas.tsx` in the workspace canvases folder
+- Live meters: ask for usage / skill `usage-canvas` → `npx -y quota-axi@<pin> --provider cursor --json` (`<pin>` from `machine\pins.yaml`) → `cursor-usage.canvas.tsx` in the workspace canvases folder
 - Opens as an **editor tab** beside Agents (close tab to hide). Not dockable above/below the chat input.
 - Content: three **stacked** bars (included / auto / API). No fake dollar costs.
 - The `/usage` slash command is **retired**. Cursor was stuffing its body into later turns (and new chats after quit) as a hidden `<cursor_commands>` block. That is a [product leak](https://forum.cursor.com/t/slash-commands-silently-re-inject-text-from-previous-invocations-into-new-chats/160125), not a hub feature. Meters still work if you ask in chat. `/models` can leak the same way if it starts doing so.
@@ -115,6 +115,20 @@ Lavish (`npx -y lavish-axi`, skill `lavish`) still applies on the Claude surface
 
 - Live ranks: `/models` or skill `model-leaderboard` → WebSearch named benches → `model-leaderboard.canvas.tsx`
 - 1 / 2 / 3 per category only. America-available board + Cursor this week + a separate free/open strip. Never from training.
+
+## Pin updates
+
+`rebuild.ps1` downloads the versions in `machine\pins.yaml`. It does not move those pins when npm publishes a newer release, and `verify.ps1` stays green. The check prints a warning with the newer version.
+
+To take the newer version, or a version you name:
+
+```powershell
+.\machine\Update-PinnedPackages.ps1            # show drift only
+.\machine\Update-PinnedPackages.ps1 -Apply     # write npm latest, then smoke
+.\machine\Update-PinnedPackages.ps1 -Apply -Name lavish-axi -Version 0.1.96
+```
+
+`-Apply` restores the previous `pins.yaml` if `Test-PinnedPackages.ps1` fails. treehouse is not in this file's `packages:` list; `Ensure-Treehouse.ps1` still tracks GitHub latest.
 
 ## After editing skills or AGENTS.md
 

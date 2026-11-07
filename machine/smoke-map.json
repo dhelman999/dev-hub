@@ -26,7 +26,8 @@
         "machine/pins.yaml",
         "machine/Ensure-Lavish.ps1",
         "machine/Ensure-QuotaAxi.ps1",
-        "machine/Test-PinnedPackages.ps1"
+        "machine/Test-PinnedPackages.ps1",
+        "machine/Update-PinnedPackages.ps1"
       ],
       "run": "pins"
     },

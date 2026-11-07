@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Soft Lavish (lavish-axi) check: Node present; CLI reachable via npx; skill in hub.
-  No hard failure. Agents run `npx -y lavish-axi` on demand (see agent/skills/lavish).
+  No hard failure. Downloads lavish-axi at the machine/pins.yaml version only.
 #>
 [CmdletBinding()]
 param(
@@ -46,7 +46,11 @@ if (-not $npx) {
 
 . (Join-Path $PSScriptRoot 'lib\DevHubConfig.ps1')
 $pin = Get-DevHubPackagePin -Name 'lavish-axi' -HubRoot $HubRoot
-$spec = if ($pin) { "lavish-axi@$pin" } else { 'lavish-axi' }
+if (-not $pin) {
+    Write-Warning 'lavish-axi pin missing in machine\pins.yaml - not downloading an unpinned latest.'
+    return
+}
+$spec = "lavish-axi@$pin"
 
 # Cheap reachability check (may download the pinned package first time).
 Write-Host "Checking $spec via npx (may download on first run)..."

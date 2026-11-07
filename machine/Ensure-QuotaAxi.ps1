@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Soft quota-axi check: Node/npx, sqlite3 (needed for Cursor provider), CLI reachable.
-  No hard failure. Agents run `npx -y quota-axi --provider cursor --json` (skill usage-canvas).
+  No hard failure. Downloads quota-axi at the machine/pins.yaml version only.
 #>
 [CmdletBinding()]
 param(
@@ -75,7 +75,11 @@ if (-not $npx) {
 
 . (Join-Path $PSScriptRoot 'lib\DevHubConfig.ps1')
 $pin = Get-DevHubPackagePin -Name 'quota-axi' -HubRoot $HubRoot
-$spec = if ($pin) { "quota-axi@$pin" } else { 'quota-axi' }
+if (-not $pin) {
+    Write-Warning 'quota-axi pin missing in machine\pins.yaml - not downloading an unpinned latest.'
+    return
+}
+$spec = "quota-axi@$pin"
 
 Write-Host "Checking $spec via npx (may download on first run)..."
 $helpOut = & npx.cmd -y $spec --help 2>&1 | Out-String
