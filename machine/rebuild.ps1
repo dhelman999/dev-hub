@@ -14,7 +14,7 @@
 .PARAMETER SkipPackages
   Skip winget/scoop ensure (links only)
 .PARAMETER SkipAutostart
-  Do not create Cmder Startup shortcut
+  Accepted for compatibility. Cmder sign-in startup stays off either way.
 .PARAMETER PersonalHubRoot
   Optional private hub (default C:\Projects\dev-hub-personal). If missing, Agent apply skips personal skills and AGENTS overlay.
 #>

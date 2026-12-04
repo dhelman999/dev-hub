@@ -26,7 +26,7 @@ cd C:\Projects\dev-hub
 
 | Layer | Auto |
 |-------|------|
-| Dev | winget packages from `packages.yaml` (Notepad++ prefers `C:\Programs\Notepad++`, often falls back to Program Files); Scoop CLIs if Scoop is installed; **Cmder** to `C:\Programs\cmder` if missing; **Update-Clink** (latest Clink + `themes\`); **Hack Nerd Font**; Apply-Cmder configs + Startup shortcut; classic Win11 context menu; PowerShell 7+ profile copy |
+| Dev | winget packages from `packages.yaml` (Notepad++ prefers `C:\Programs\Notepad++`, often falls back to Program Files); Scoop CLIs if Scoop is installed; **Cmder** to `C:\Programs\cmder` if missing; **Update-Clink** (latest Clink + `themes\`); **Hack Nerd Font**; Apply-Cmder configs, no sign-in shortcut; classic Win11 context menu; PowerShell 7+ profile copy |
 | Agent | skills junctions + `AGENTS.md` hardlinks (generated file if personal overlay exists); optional personal skill junctions; Cursor and/or Claude Code UI files (`-AgentSurface Both` default); soft OpenWhispr + Lavish; quota-axi unless `-AgentSurface Claude`; Claude Code CLI soft-check unless `-AgentSurface Cursor` |
 
 5. Optional: clone private personal skills (skip if you do not have access):

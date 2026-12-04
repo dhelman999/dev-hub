@@ -6,7 +6,7 @@ One public repo, two apply **layers** (plus `All`):
 
 | Target | Harness | What it does |
 |--------|---------|----------------|
-| **Dev** | Machine / terminal | winget/scoop packages, Cmder install + Clink update + configs, Hack Nerd Font, classic context menu, Startup shortcut, PowerShell profile |
+| **Dev** | Machine / terminal | winget/scoop packages, Cmder install + Clink update + configs, Hack Nerd Font, classic context menu, PowerShell profile |
 | **Agent** | AI playbooks | Skills junctions, `AGENTS.md` hardlinks, optional personal skills, Cursor and/or Claude Code files (`-AgentSurface Both` default), soft OpenWhispr + Lavish |
 | **All** | Both | Dev then Agent (default) |
 
@@ -53,12 +53,9 @@ Full clean-machine walkthrough: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.m
 
 ```powershell
 .\machine\Capture-Cmder.ps1   # machine -> hub (prefer Cmder closed)
-.\machine\Apply-Cmder.ps1     # hub -> machine + Startup shortcut
+.\machine\Apply-Cmder.ps1     # hub -> machine, no sign-in shortcut
 .\machine\Update-Clink.ps1    # refresh bundled Clink + themes (also via Install-Cmder)
 ```
-
-Disable auto-start: delete `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Cmder.lnk`  
-or `.\machine\Apply-Cmder.ps1 -SkipAutostart` after removing the shortcut.
 
 ## Layout
 

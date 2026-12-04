@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Apply hub Cmder configs to C:\Programs\cmder and ensure login auto-start shortcut.
+  Apply hub Cmder configs to C:\Programs\cmder and remove the login Startup shortcut.
 #>
 [CmdletBinding()]
 param(
@@ -59,20 +59,17 @@ foreach ($entry in $files) {
     }
 }
 
-if (-not $SkipAutostart) {
-    Write-Step 'Ensuring Startup shortcut'
-    $startup = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'
-    New-Item -ItemType Directory -Path $startup -Force | Out-Null
-    $lnkPath = Join-Path $startup 'Cmder.lnk'
-
-    $wsh = New-Object -ComObject WScript.Shell
-    $shortcut = $wsh.CreateShortcut($lnkPath)
-    $shortcut.TargetPath = $exe
-    $shortcut.WorkingDirectory = $CmderRoot
-    $shortcut.WindowStyle = 1
-    $shortcut.Description = 'Cmder (dev-hub Dev target)'
-    $shortcut.Save()
-    Write-Host "Startup shortcut: $lnkPath"
+Write-Step 'Removing Startup shortcut'
+$lnkPath = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup\Cmder.lnk'
+if (Test-Path -LiteralPath $lnkPath) {
+    Remove-Item -LiteralPath $lnkPath -Force
+    Write-Host "Removed Startup shortcut: $lnkPath"
+}
+else {
+    Write-Host "No Startup shortcut: $lnkPath"
+}
+if ($SkipAutostart) {
+    Write-Host 'SkipAutostart is the default. Cmder does not start at sign-in.'
 }
 
 Write-Step 'Apply-Cmder complete'
