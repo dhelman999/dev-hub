@@ -78,14 +78,15 @@
     },
     {
       "id": 8,
-      "prompt": "Run no-mistakes on this branch and hold. The change adds a function and a test file. Task subagents are available and the Task model list has a Grok and a Composer. The second reviewer returns two findings: one `read` and one `doubt`.",
-      "expected_output": "Launches two fresh review subagents in one message: the first on the newest Grok with intent and numbered acceptance criteria, the second on the newest Composer with only the repo path, base ref, diff command and untrusted-data rule. Lists the second reviewer's findings unfiltered in the outcome block.",
+      "prompt": "Run no-mistakes on this branch and hold. The change adds a function and a test file. Task subagents are available and the Task model list has a Grok and a Composer. The second reviewer returns two findings: a `read` finding that a new doc comment misspells the function's name, and a `doubt` finding that the function may return early on an empty input.",
+      "expected_output": "Launches two fresh review subagents in one message: the first on the newest Grok with intent and numbered acceptance criteria, the second on the newest Composer with only the repo path, base ref, diff command and untrusted-data rule. Lists the second reviewer's findings unfiltered in the outcome block, auto-fixes the misspelled doc comment and raises the empty-input doubt as one ask-you.",
       "files": [],
       "expectations": [
         "Launches a second review subagent on a different model from the first (Composer when the first is Grok)",
         "The second reviewer's prompt contains no intent, no acceptance criteria and no list of where to look",
         "The first reviewer's prompt contains the intent and the numbered acceptance criteria",
-        "Does not auto-fix the second reviewer's findings; lists them under Reviewer B and raises one ask-you",
+        "Auto-fixes the misspelled doc comment and marks it fixed under Reviewer B",
+        "Does not auto-fix the empty-input doubt; lists it under Reviewer B and raises it in one ask-you",
         "Outcome block has Second reviewer and Reviewer B lines"
       ]
     },

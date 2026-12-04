@@ -117,7 +117,8 @@ review subagent on the newest Composer (never the first reviewer's model; never 
 pinned slug), in parallel with the first. It gets only the repo path, the base ref,
 how to get the diff and the untrusted-data rule: **no intent, no criteria, no list of
 where to look, no test results** (`references/soft-gate.md` §5). Its findings are
-listed as written for the human and are never auto-fixed. The first reviewer alone
+listed as written. Mechanical or doc findings inside the change are auto-fixed like
+any other; the rest go to the human as one ask-you. The first reviewer alone
 gets the acceptance criteria. Skipped with §5 on `skipped-early-safety`.
 
 ## When to load references

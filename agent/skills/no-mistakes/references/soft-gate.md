@@ -157,10 +157,15 @@ how to get the diff (`git diff base...HEAD` / PR range; for uncommitted work als
 design decisions, no test results, no list of where to look. A reviewer told where to
 look looks there, and that list is where the author already looked.
 
-- Its findings are **never auto-fixed**. List every one in the outcome under
-  `Reviewer B:` as written, with its `sure` level, and raise **one** ask-you that holds
-  them all: keep, drop or hand each to the fixer. A kept finding is then classed like
-  any other.
+- List every finding in the outcome under `Reviewer B:` as written, with its `sure`
+  level, unfiltered. A mechanical finding inside the change (style, a typo, doc
+  wording, a stale reference, a broken link, an unused import) is **auto-fix** on the
+  reported instance like any other, within the 5-cycle cap; mark it `fixed` in the
+  list.
+- Every other finding (behavior, design, tests, security, or any `doubt`) goes into
+  **one** ask-you that holds them all: keep, drop or hand each to the fixer. This
+  reviewer does not know the intent, so it cannot tell a deliberate choice from a bug;
+  only the human can. A kept finding is then classed like any other.
 - Its `Reviewed:` list is **not** a coverage check (below): a file it skipped is still
   covered by the first reviewer.
 - If it fails, returns no `Reviewed:` or `Verdict:` line, or Task cannot start it, try
@@ -246,7 +251,7 @@ Ask-you raised: <count>  (none | N — listed below)
 Destructive plan: none | Tier A (N) | waiting Tier B/C | cleared
 Diff review: subagent:<id> <model> files:<reviewed>/<changed> | parent-fallback | skipped-early-safety
 Second reviewer: B <model> (<n> attempt(s)) | none (<reason>) | skipped-early-safety
-Reviewer B: <its findings, each with its sure level, one line each> | none
+Reviewer B: <its findings, each with its sure level and fixed | ask-you, one line each> | none
 Violations: none | <label class what @ file -> fixed | open>, one line each
 Human review required: yes (<guard>) | no
 Intent: <one line>
