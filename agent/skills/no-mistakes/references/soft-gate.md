@@ -87,16 +87,21 @@ Failing tests from this change → **auto-fix** the reported failure **in the pr
 **False-green run (every new or changed test).** After the tests pass, prove each new
 or changed test can fail:
 
-1. Make a scratch checkout of the base outside the repo
-   (`git worktree add <temp> <base>`). Copy only the new and changed test files from
-   the working tree into it. Production files stay at the base.
+1. Make a scratch checkout of the merge base outside the repo
+   (`git worktree add <temp> $(git merge-base <base> HEAD)`), the same point the
+   review diff starts from. Copy only the new and changed test files from the working
+   tree into it. Production files stay at the merge base.
 2. Run only those tests there, with the same command as above.
-3. A test that **passes** on the base production code is a false green: it does not
-   prove the change. Report it as a violation. Tightening it is **auto-fix**; a test
-   the change does not need is **ask-you**. Case-table tests: read the failure output
-   and report each case that did not fail.
-4. A test that does not build on the base proves nothing here (usual for a new
-   interface): record `not checked: does not build on the base` for that file only.
+3. A test written to prove the change must **fail at its own assertion** there. One
+   that **passes** is a false green: report it as a violation. Tightening it is
+   **auto-fix**; a test the change does not need is **ask-you**. A test that keeps
+   existing behavior (a regression guard, a valid-input case beside a new rejection
+   case, a refactor's tests) is expected to pass: record `passes on base: expected`.
+   Case-table tests count as one result: a loop that stops at its first failed
+   assertion never shows which later cases ran.
+4. A failure before the assertion proves nothing: a build error (usual for a new
+   interface), a missing fixture, dependency or import. Record
+   `not checked: <what failed>` for that file only.
 5. Remove the scratch checkout (`git worktree remove --force <temp>`), then re-confirm
    the real tree is untouched (`git status --short` unchanged).
 
@@ -142,11 +147,12 @@ Prefer Grok or Composer for normal no-mistakes runs (cost/quota). Do not default
 fresh Task subagent (same `generalPurpose` / read-and-report rules) on the **newest
 Composer** slug on this session's `model` list, picked by the same version rule as
 above. It must not share the first reviewer's model; if the first is also a Composer
-(no Grok listed), use the next-newest Composer family member that differs, else the
-newest Grok. Never pin a slug in the repo.
+(no Grok listed), use the next-newest Composer family member that differs. None
+differs → `Second reviewer: none (no distinct model)`. Never pin a slug in the repo.
 
 Its whole prompt is `references/blind-reviewer.md` plus: the repo path, the base ref,
-how to get the diff (`git diff base...HEAD` / PR range) and the untrusted-data rule.
+how to get the diff (`git diff base...HEAD` / PR range; for uncommitted work also
+`git diff HEAD` and the untracked files that will ship) and the untrusted-data rule.
 **Nothing else.** No intent, no acceptance criteria, no finding classes, no scans, no
 design decisions, no test results, no list of where to look. A reviewer told where to
 look looks there, and that list is where the author already looked.
@@ -204,9 +210,9 @@ Gate first (max **5** auto-fix cycles). Only if green (or bypassed), resolve **s
 
 **Go-ahead (`go_ahead`, default `off`).** Read it from this skill's config. With `off`,
 push and pr ship on green as before. With `on`, after the outcome summary, show
-`git diff --stat` (base...HEAD for a PR), then **stop and wait for an explicit
-go-ahead for this diff**. Saying “push” earlier chose the posture; it is not the
-go-ahead for a diff the user has not seen. A local commit is not gated, only code
+`git diff --stat base...HEAD` for push and pr alike, then **stop and wait for an
+explicit go-ahead for this diff**. Saying “push” earlier chose the posture; it is not
+the go-ahead for a diff the user has not seen. A local commit is not gated, only code
 leaving the machine. `hold` already stops here. Record
 `Go-ahead: waiting | given | off`.
 

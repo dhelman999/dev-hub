@@ -16,7 +16,8 @@ Mirror Kun’s gate split for the Cursor soft gate.
 - Java style: braces, indent, import order, unused imports, trailing whitespace
   (follow the repo's style skill or formatter if present)
 - Unused imports, obvious compile errors from the edit
-- Test mocks missing a new constructor dependency the agent introduced
+- Mocks missing a new constructor dependency the agent introduced, in a test this
+  change adds. An existing test's mock is ask-you - see Tests are the evidence
 - **False-green tests** (see below) where tightening the assertion is mechanical
 - **Reinvented code** (see below) where the new helper can simply be replaced by an existing one
 - Re-adding a small amount of wrongly deleted logic **at the reported site** (routine correctness / reliability / security)

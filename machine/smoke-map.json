@@ -10,6 +10,7 @@
         "machine/Test-ClaudeHook.ps1",
         "machine/Test-SkillOverrides.ps1",
         "machine/Test-NoMistakesSkill.ps1",
+        "agent/skills/no-mistakes/evals/evals.json",
         "machine/lib/",
         "machine/link.ps1",
         "machine/rebuild.ps1",

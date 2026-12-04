@@ -32,11 +32,13 @@ no-mistakes:
     $evalPath = Join-Path $hubRoot 'agent\skills\no-mistakes\evals\evals.json'
     $evals = Get-Content -LiteralPath $evalPath -Raw | ConvertFrom-Json
     if ($evals.skill_name -ne 'no-mistakes') { $failures += "evals.json skill_name is '$($evals.skill_name)'" }
+    if (@($evals.evals).Count -eq 0) { $failures += 'evals.json has no evals' }
     $ids = @($evals.evals | ForEach-Object { $_.id })
     if (@($ids | Select-Object -Unique).Count -ne $ids.Count) { $failures += 'evals.json has duplicate ids' }
     foreach ($e in $evals.evals) {
         if ([string]::IsNullOrWhiteSpace($e.prompt)) { $failures += "eval $($e.id) has no prompt" }
-        if (@($e.expectations).Count -eq 0) { $failures += "eval $($e.id) has no expectations" }
+        $expectations = @($e.expectations | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        if ($expectations.Count -eq 0) { $failures += "eval $($e.id) has no expectations" }
     }
 }
 finally {
