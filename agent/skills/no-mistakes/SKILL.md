@@ -81,7 +81,9 @@ The gate always runs first (auto-fix capped at **5** cycles). Ship action is cho
 
 - If push/PR and hold cues both appear, **hold** wins.
 - After **hold**, a later **“push”** / **“ship it”** / **“create the PR”** re-runs the gate if the tree changed since the green run; if unchanged, may ship without a full re-gate.
-- **`go_ahead`** (config, default `off`): when `on`, **push** and **pr** stop after the outcome summary and `git diff --stat`, and ship only after an explicit human go-ahead for that diff. When `off`, ship on green as above.
+- **`go_ahead`** (config, default `off`): when `on`, **push** and **pr** stop after
+  the outcome summary and `git diff --stat`, and ship only after an explicit human
+  go-ahead for that diff. When `off`, ship on green as above.
 
 ## Finding classes
 

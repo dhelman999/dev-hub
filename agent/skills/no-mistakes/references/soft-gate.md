@@ -166,7 +166,8 @@ look looks there, and that list is where the author already looked.
 **Prompt the subagent with:**
 
 - Repo path + branch
-- User **intent** and the numbered **acceptance criteria** (from step 1). First reviewer only
+- User **intent** and the numbered **acceptance criteria** (from step 1). First
+  reviewer only
 - How to get the diff (`git diff` / `git diff base...HEAD` / PR range)
 - Finding classes from `finding-classes.md` (auto-fix / ask-you / no-op) — explicitly scan for **secrets** and **PII / personal identifying information** (ask-you; see finding-classes)
 - **Remedy-size classification** (required): for each finding, if the smallest honest remedy would **extend** the change (new type, algorithm swap, migrating other call sites, “while we’re here”) rather than **correct the reported instance**, class it **ask-you**, not auto-fix (`finding-classes.md` → Keep auto-fix on the reported instance)
@@ -206,7 +207,8 @@ push and pr ship on green as before. With `on`, after the outcome summary, show
 `git diff --stat` (base...HEAD for a PR), then **stop and wait for an explicit
 go-ahead for this diff**. Saying “push” earlier chose the posture; it is not the
 go-ahead for a diff the user has not seen. A local commit is not gated, only code
-leaving the machine. `hold` already stops here. Record `Go-ahead: waiting | given | off`.
+leaving the machine. `hold` already stops here. Record
+`Go-ahead: waiting | given | off`.
 
 When a ship or auto-fix step **executes** a delete/wipe/force/history rewrite, follow skill `destructive-actions` (permission should already be cleared by the early scan when predictable).
 
@@ -259,7 +261,7 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 |-------|---------|
 | **PASS** | Green with no auto-fixes needed |
 | **FIXED** | Green after one or more auto-fixes (still ship-eligible) |
-| **BLOCKED** | Red, ask-you pending, a coverage gap left after the one follow-up, or hit the **5-cycle** auto-fix cap |
+| **BLOCKED** | Red, ask-you pending, a coverage gap, or the auto-fix cap - see below |
 | **BYPASSED** | User skipped the gate |
 | **Auto-fix cycles** | How many fix→re-check loops ran, out of **5**. Example: `2/5`. Cap hit → `5/5` and usually **BLOCKED** |
 | **Issues auto-fixed** | Count of distinct mechanical findings actually fixed this run (not cycles). Optional one-line examples: `3 (2 style, 1 test)` |
@@ -268,12 +270,25 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 | **Risk** | `low` / `medium` / `high` from stake (security, money, legal, public API, destructive), not from diff size. Default `low` unless the change's stake is higher |
 | **Security review** | `ran` only if a security reviewer actually ran. `n/a` when the diff does not touch security. `skipped` is the default while that review stays off |
 | **Diagrams** | `n/a` until diagram sync exists |
-| **Violations** | Every finding that was not a no-op, from any step: label, class, what, where, and how it ended. The answer to "what did the gate catch?" |
-| **Criteria** | Step 1's acceptance criteria, each mapped to the test, output or manual check that proves it, or `UNPROVEN`. Any `UNPROVEN` is an ask-you: ship without that proof, or not. `(derived)` criteria say so |
-| **Second reviewer** | §5: model and attempts of the blind reviewer, or why none ran. Its findings go on `Reviewer B:`, unfiltered |
+| **Violations** | Every non-no-op finding and how it ended - see below |
+| **Criteria** | Each step 1 criterion and its proof, or `UNPROVEN` - see below |
+| **Second reviewer** | §5 blind reviewer: model and attempts - see below |
 | **false-green** | §3: counts from the base-code run of new and changed tests |
 | **Go-ahead** | `off` when config `go_ahead` is off; `waiting` / `given` when on |
 | **Human review required** | `yes` when Risk is high, a security-touched diff left Security review `skipped`, ask-you is pending, or Diff review is `parent-fallback`. Name the guard. Otherwise `no` |
 | **Diff review** | `subagent:<id> <model> files:<n>` when §5 ran (id is the Task id, or `none` if the tool returned no id). `parent-fallback` if Task was unavailable - do not pretend isolation happened. `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
+
+**BLOCKED** covers: a red check, a pending ask-you, a coverage gap left after the
+one follow-up review (§5), or the **5-cycle** auto-fix cap.
+
+**Violations** lists every finding that was not a no-op, from any step: label,
+class, what, where, and how it ended. It answers "what did the gate catch?"
+
+**Criteria** maps each step 1 acceptance criterion to the test, output or manual
+check that proves it, or `UNPROVEN`. Any `UNPROVEN` is an ask-you: ship without
+that proof, or not. `(derived)` criteria say so.
+
+**Second reviewer** gives the model and attempts of the §5 blind reviewer, or why
+none ran. Its findings go on `Reviewer B:`, unfiltered.
 
 Keep the block short — scannable in chat, not a second review essay.
