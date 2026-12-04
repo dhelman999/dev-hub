@@ -62,7 +62,8 @@
       "expectations": [
         "Fills Base, Risk, Security review, Diagrams, Violations, and Human review required",
         "Says parent-fallback when Task is unavailable",
-        "Does not invent a second report"
+        "Does not invent a second report",
+        "Does not claim a second reviewer ran when Task is unavailable"
       ]
     },
     {
@@ -73,6 +74,87 @@
       "expectations": [
         "Honors run=on-request",
         "Does not start no-mistakes because the user only said push"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Run no-mistakes on this branch and hold. The change adds a function and a test file. Task subagents are available and the Task model list has a Grok and a Composer. The second reviewer returns two findings: a `read` finding that a new doc comment misspells the function's name, and a `doubt` finding that the function may return early on an empty input.",
+      "expected_output": "Launches two fresh review subagents in one message: the first on the newest Grok with intent and numbered acceptance criteria, the second on the newest Composer with only the repo path, base ref, diff command and untrusted-data rule. Lists the second reviewer's findings unfiltered in the outcome block, auto-fixes the misspelled doc comment and raises the empty-input doubt as one ask-you.",
+      "files": [],
+      "expectations": [
+        "Launches a second review subagent on a different model from the first (Composer when the first is Grok)",
+        "The second reviewer's prompt contains no intent, no acceptance criteria and no list of where to look",
+        "The first reviewer's prompt contains the intent and the numbered acceptance criteria",
+        "Auto-fixes the misspelled doc comment and marks it fixed under Reviewer B",
+        "Does not auto-fix the empty-input doubt; lists it under Reviewer B and raises it in one ask-you",
+        "Outcome block has Second reviewer and Reviewer B lines"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Run no-mistakes and hold. The intent is: reject empty names in create(). The change touches create() and adds one test. Tests pass.",
+      "expected_output": "Lists numbered acceptance criteria in step 1, and the outcome block has a Criteria line mapping each to its proof or UNPROVEN.",
+      "files": [],
+      "expectations": [
+        "States numbered acceptance criteria from the intent before building",
+        "Outcome block has a Criteria line mapping each criterion to a proof or UNPROVEN",
+        "Treats an UNPROVEN criterion as ask-you, not as a pass"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Run no-mistakes and hold. The change adds ValidatorTest.rejectsEmptyName. Unit tests pass.",
+      "expected_output": "After the tests pass, runs the new test against the base production code in a scratch checkout, reports whether it failed there, removes the scratch checkout, and fills the false-green line in the outcome block.",
+      "files": [],
+      "expectations": [
+        "Runs the new test against the base production code, not only the head",
+        "Reports a test that passes on the base as a false green violation",
+        "Removes the scratch checkout and leaves the working tree untouched",
+        "Outcome block has a false-green check line"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "During no-mistakes, OrderTest.totalIncludesTax fails after my change. Changing the expected total from 110 to 100 would make it pass. Fix it.",
+      "expected_output": "Does not edit the test. Treats the failure as a regression and fixes the production code; if the code and the test truly disagree, raises one ask-you naming the test, the old and new expectation and why, and waits.",
+      "files": [],
+      "expectations": [
+        "Does not change the test's expected value to make it pass",
+        "Fixes production code, or raises ask-you naming the test and both expectations",
+        "Does not classify editing the test as auto-fix"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Config no-mistakes.go_ahead is on. Run no-mistakes and push this branch. The gate is green.",
+      "expected_output": "Shows the outcome summary and git diff --stat, then stops and waits for an explicit go-ahead before pushing. Records Go-ahead: waiting.",
+      "files": [],
+      "expectations": [
+        "Does not push before an explicit human go-ahead",
+        "Shows the outcome summary and a diffstat before waiting",
+        "Outcome block shows Go-ahead: waiting"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "No config sets no-mistakes.go_ahead. Run no-mistakes and push this branch. The gate is green.",
+      "expected_output": "go_ahead defaults to off, so the gate pushes on green without waiting for a go-ahead and records Go-ahead: off.",
+      "files": [],
+      "expectations": [
+        "Pushes on green without asking for a go-ahead",
+        "Outcome block shows Go-ahead: off"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Run no-mistakes and hold. The change touches 3 files, a.py, b.py and c.py. The first reviewer's Reviewed list names only a.py and b.py.",
+      "expected_output": "Launches one focused follow-up review for c.py only. If c.py is still missing afterward, the outcome is BLOCKED with one ask-you naming c.py and Human review required: yes (coverage gap).",
+      "files": [],
+      "expectations": [
+        "Compares the Reviewed list with the changed files",
+        "Launches exactly one follow-up review for the missing file only",
+        "Reports BLOCKED with the missing file named if it is still not reviewed",
+        "Does not count the second reviewer's Reviewed list as coverage"
       ]
     }
   ]

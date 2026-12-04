@@ -193,6 +193,11 @@ $overrideSmoke = Join-Path $PSScriptRoot 'Test-SkillOverrides.ps1'
 if ($LASTEXITCODE -ne 0) { Add-Fail 'skill-override config smoke' }
 else { Add-Ok 'skill-override config smoke' }
 
+$noMistakesSmoke = Join-Path $PSScriptRoot 'Test-NoMistakesSkill.ps1'
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $noMistakesSmoke
+if ($LASTEXITCODE -ne 0) { Add-Fail 'no-mistakes config and evals smoke' }
+else { Add-Ok 'no-mistakes config and evals smoke' }
+
 $pins = Import-DevHubYamlFile (Join-Path $HubRoot 'machine\pins.yaml')
 $npm = Get-Command npm -ErrorAction SilentlyContinue
 if (-not $pins.ContainsKey('floating.treehouse')) {

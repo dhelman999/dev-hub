@@ -17,7 +17,7 @@ Cursor-native pre-ship validation. Inspired by
 [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes); the Go
 git-proxy binary is **not** required (see `references/upstream-tool.md`).
 
-**When it runs.** Read `run` from this skill's config (`default` unless a file overrides it).
+**When it runs.** Read `run` from this skill's config (`default` unless a file overrides it). Read `go_ahead` the same way (`off` unless a file overrides it).
 
 - `default` — about to commit (if shipping), push, or open a PR after agent work: **run this gate** unless the user explicitly bypasses.
 - `on-request` — do **not** run on ship, push, or PR. Run only when they name no-mistakes, the soft gate, or `/no-mistakes`. Ack the skip in one line when you ship without it.
@@ -81,13 +81,16 @@ The gate always runs first (auto-fix capped at **5** cycles). Ship action is cho
 
 - If push/PR and hold cues both appear, **hold** wins.
 - After **hold**, a later **“push”** / **“ship it”** / **“create the PR”** re-runs the gate if the tree changed since the green run; if unchanged, may ship without a full re-gate.
+- **`go_ahead`** (config, default `off`): when `on`, **push** and **pr** stop after
+  the outcome summary and `git diff --stat base...HEAD`, and ship only after an
+  explicit human go-ahead for that diff. When `off`, ship on green as above.
 
 ## Finding classes
 
 Load `references/finding-classes.md`.
 
 - **auto-fix** — agent fixes the **reported instance** and continues (tests, style, mechanical); **max 5** focused fix/re-check cycles per gate run, then block + ask-you. If the smallest honest remedy would **grow the diff**, it is not auto-fix (`finding-classes.md` → Keep auto-fix on the reported instance).
-- **ask-you** — stop, quote finding, wait for approve / fix guidance / skip (includes secrets **and** PII / personal identifying information — see `finding-classes.md`). Also: honest fix would extend the change (new abstraction, algorithm swap, extra call sites). Confirmed secrets or PII **before** §5 → skip the dedicated review subagent; emit BLOCKED; wait. Other ask-you (intent, API contract, scope) still get §5 if it has not launched.
+- **ask-you** — stop, quote finding, wait for approve / fix guidance / skip (includes secrets **and** PII / personal identifying information — see `finding-classes.md`). Changing a test to make it pass is ask-you, never auto-fix (`finding-classes.md` → Tests are the evidence). Also: honest fix would extend the change (new abstraction, algorithm swap, extra call sites). Confirmed secrets or PII **before** §5 → skip the dedicated review subagent; emit BLOCKED; wait. Other ask-you (intent, API contract, scope) still get §5 if it has not launched.
 - **no-op** — summary only.
 
 ## Soft gate steps
@@ -109,12 +112,22 @@ thinking tier only when Risk is high or the diff touches security. Never pin a n
 in this skill — slugs go stale. Never pick an older Grok (e.g. 4.5) when
 a newer one (e.g. 4.6) is on the list.
 
+**Second reviewer (blind to intent).** Every gate also launches a second, fresh
+review subagent on the newest Composer (never the first reviewer's model; never a
+pinned slug), in parallel with the first. It gets only the repo path, the base ref,
+how to get the diff and the untrusted-data rule: **no intent, no criteria, no list of
+where to look, no test results** (`references/soft-gate.md` §5). Its findings are
+listed as written. Mechanical or doc findings inside the change are auto-fixed like
+any other; the rest go to the human as one ask-you. The first reviewer alone
+gets the acceptance criteria. Skipped with §5 on `skipped-early-safety`.
+
 ## When to load references
 
 | Need | Read |
 |------|------|
 | Checklist, build/test discovery, outcome format | `references/soft-gate.md` |
-| This skill's config keys only | `powershell -NoProfile -File C:\Projects\dev-hub\machine\Read-DevHubConfig.ps1 -Section no-mistakes -ProjectRoot <repo>` when a user or project config file exists. Defaults: `run=default`, `risk_default=low`, `security_review=skipped` |
+| This skill's config keys only | `powershell -NoProfile -File C:\Projects\dev-hub\machine\Read-DevHubConfig.ps1 -Section no-mistakes -ProjectRoot <repo>` when a user or project config file exists. Defaults: `run=default`, `risk_default=low`, `security_review=skipped`, `go_ahead=off` |
 | auto-fix vs ask-you vs no-op | `references/finding-classes.md` |
+| Second reviewer prompt (blind to intent) | `references/blind-reviewer.md` |
 | Deletes / wipes / force-push / history rewrite | Skill `destructive-actions` |
 | Kun binary install later | `references/upstream-tool.md` |
