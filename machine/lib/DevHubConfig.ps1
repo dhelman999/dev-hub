@@ -29,6 +29,7 @@ function Get-DevHubConfigFallback {
         'no-mistakes.run'                       = 'default'
         'no-mistakes.risk_default'              = 'low'
         'no-mistakes.security_review'           = 'skipped'
+        'no-mistakes.go_ahead'                  = 'off'
         'grounding.report_level'                = 'low'
         'context-engineering.retrieval_doc_cap' = '4'
         'verify.agents_md_max_lines'            = '80'

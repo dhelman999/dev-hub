@@ -6,7 +6,7 @@
 2. **Early destructive plan scan** (skill `destructive-actions`) — before long build/test/review.
 3. Run mechanical steps back-to-back; apply **auto-fix** without pausing (**max 5** fix/re-check cycles — see `finding-classes.md`).
 4. Pause **only** on **ask-you** findings, Tier B/C destructive permission waits, or when the auto-fix cap is hit. Confirmed **secrets** or **PII** before §5 → skip the dedicated review subagent (do not launch it).
-5. Emit an **outcome summary**, then apply **ship posture** (`push` / `pr` / `hold`) only if green (or user bypassed). **hold** means stop with no push/PR.
+5. Emit an **outcome summary**, then apply **ship posture** (`push` / `pr` / `hold`) only if green (or user bypassed), and, when config `go_ahead` is `on`, only after an explicit human go-ahead (§6). **hold** means stop with no push/PR.
 
 Do **not** wait for approve after each step unless the user said “gate step by step” for this run — **except** Tier B/C from `destructive-actions` (must clear up front).
 
@@ -16,6 +16,12 @@ Do **not** wait for approve after each step unless the user said “gate step by
 
 State in 2–4 sentences what the user set out to accomplish (goal + tradeoffs),
 not a file list. Use this when classifying ask-you vs deliberate choices.
+
+**Acceptance criteria.** List 2-5 numbered criteria the change must meet: from the
+ticket, the plan or the user's ask, in that order. With none written down, derive
+them from the intent and mark each `(derived)`. Each needs proof before ship (a test
+that ran, a command's output, a manual check) and the outcome maps each criterion to
+its proof or `UNPROVEN`. Only the first reviewer sees the criteria (§5).
 
 ### 1a. Ground (non-blocking)
 
@@ -76,7 +82,26 @@ command table in this skill.
 3. If no test/build command is discoverable, say so in the outcome summary
    (`build/test: n/a — no project recipe`) rather than inventing one.
 
-Failing tests from this change → **auto-fix** the reported failure → re-run the **relevant** test (that class / that command), not an extra full-reactor pass inside the fix cycle unless that is the only recipe. Cannot fix without growing the change → **ask-you** or block ship.
+Failing tests from this change → **auto-fix** the reported failure **in the production code** (never by editing the test: `finding-classes.md` → Tests are the evidence) → re-run the **relevant** test (that class / that command), not an extra full-reactor pass inside the fix cycle unless that is the only recipe. Cannot fix without growing the change → **ask-you** or block ship.
+
+**False-green run (every new or changed test).** After the tests pass, prove each new
+or changed test can fail:
+
+1. Make a scratch checkout of the base outside the repo
+   (`git worktree add <temp> <base>`). Copy only the new and changed test files from
+   the working tree into it. Production files stay at the base.
+2. Run only those tests there, with the same command as above.
+3. A test that **passes** on the base production code is a false green: it does not
+   prove the change. Report it as a violation. Tightening it is **auto-fix**; a test
+   the change does not need is **ask-you**. Case-table tests: read the failure output
+   and report each case that did not fail.
+4. A test that does not build on the base proves nothing here (usual for a new
+   interface): record `not checked: does not build on the base` for that file only.
+5. Remove the scratch checkout (`git worktree remove --force <temp>`), then re-confirm
+   the real tree is untouched (`git status --short` unchanged).
+
+This runs instead of trusting the reviewer's guess, and it runs for every new test,
+not only the ones a reviewer names. No new or changed tests: record `n/a`.
 
 ### 4. Style
 
@@ -113,19 +138,52 @@ Launch a **Task** subagent for review:
 
 Prefer Grok or Composer for normal no-mistakes runs (cost/quota). Do not default to Claude Sonnet/Opus or OpenAI models for the review subagent unless the user asks or the escalation bar above is met.
 
+**Second reviewer (blind to intent).** Launch it in the same message as the first, as a
+fresh Task subagent (same `generalPurpose` / read-and-report rules) on the **newest
+Composer** slug on this session's `model` list, picked by the same version rule as
+above. It must not share the first reviewer's model; if the first is also a Composer
+(no Grok listed), use the next-newest Composer family member that differs, else the
+newest Grok. Never pin a slug in the repo.
+
+Its whole prompt is `references/blind-reviewer.md` plus: the repo path, the base ref,
+how to get the diff (`git diff base...HEAD` / PR range) and the untrusted-data rule.
+**Nothing else.** No intent, no acceptance criteria, no finding classes, no scans, no
+design decisions, no test results, no list of where to look. A reviewer told where to
+look looks there, and that list is where the author already looked.
+
+- Its findings are **never auto-fixed**. List every one in the outcome under
+  `Reviewer B:` as written, with its `sure` level, and raise **one** ask-you that holds
+  them all: keep, drop or hand each to the fixer. A kept finding is then classed like
+  any other.
+- Its `Reviewed:` list is **not** a coverage check (below): a file it skipped is still
+  covered by the first reviewer.
+- If it fails, returns no `Reviewed:` or `Verdict:` line, or Task cannot start it, try
+  once more. Still failing → `Second reviewer: none (<reason>)` and
+  `Human review required: yes (no second reviewer)`. This never blocks the gate.
+- No second reviewer when §5 is skipped (`skipped-early-safety`) or the Task tool is
+  unavailable (`parent-fallback`).
+
 **Prompt the subagent with:**
 
 - Repo path + branch
-- User **intent** (from step 1)
+- User **intent** and the numbered **acceptance criteria** (from step 1). First reviewer only
 - How to get the diff (`git diff` / `git diff base...HEAD` / PR range)
 - Finding classes from `finding-classes.md` (auto-fix / ask-you / no-op) — explicitly scan for **secrets** and **PII / personal identifying information** (ask-you; see finding-classes)
 - **Remedy-size classification** (required): for each finding, if the smallest honest remedy would **extend** the change (new type, algorithm swap, migrating other call sites, “while we’re here”) rather than **correct the reported instance**, class it **ask-you**, not auto-fix (`finding-classes.md` → Keep auto-fix on the reported instance)
 - **Reinvented-code scan** (required): for every new helper, utility, abstraction, algorithm, or pattern in the diff, check whether the repo or an existing dependency already provides it, and whether it matches how neighboring code solves the same problem (`finding-classes.md` → Reinvented code)
 - **False-green test scan** (required): for every new/changed test, judge whether it would still pass if the production change were reverted or the expected value inverted. Report weak assertions, mock-asserting-mock, tautologies, swallowed failures, over-mocked units, skipped/empty tests (`finding-classes.md` → False-green tests)
-- Required return format: a list of findings `{class, severity, file, line?, description}` plus a one-line overall verdict
+- Required return format: a list of findings `{class, severity, file, line?, description}`, then `Criteria:` (each criterion with the evidence that proves it, or `UNPROVEN`), `Reviewed:` (the files it read, each `full` or `part`) and a one-line `Verdict:`
 
 **Parent agent then:**
 
+0. **Coverage.** Compare the first reviewer's `Reviewed:` list with the changed files
+   (tracked changes in the range plus untracked files that will ship; skip lockfiles,
+   generated and binary files and list them by name). Files it did not list get **one**
+   follow-up launch of a fresh first-reviewer subagent for those files only. Still
+   missing → **BLOCKED**, with one ask-you naming the files: re-run, or review them by
+   hand (`Human review required: yes (coverage gap)`). A review with no `Reviewed:`
+   line at all counts as every file missing. After any later fix the changed files are
+   re-reviewed, so re-check coverage on that pass.
 1. Applies **auto-fix** findings itself (or a follow-up non-readonly pass), **on the reported instance only**, within the **5-cycle** cap. Do not “complete” an auto-fix by rewriting neighbors. If a later look shows the fixer overshot, **ask-you** to revert to the minimal fix — do not pile more repairs on the extra code.
 2. Escalates **ask-you** findings to the user
 3. Re-runs the **relevant** build/test/style for the changed area if auto-fixes landed (full project recipe stays gate steps 3–4, not each review-fix cycle)
@@ -139,9 +197,16 @@ Gate first (max **5** auto-fix cycles). Only if green (or bypassed), resolve **s
 
 | Posture | Triggers | Action |
 |---------|----------|--------|
-| **push** | “push”, “ship it” | Commit if needed → push. No PR unless also requested. Blocked gate → no push. |
-| **pr** | “create the PR”, “open a PR” | Commit if needed → push → `gh pr create`. **Paste the outcome summary block into the PR body** so the gate record outlives the chat. Blocked gate → no push/PR. |
+| **push** | “push”, “ship it” | Commit if needed → push (after the go-ahead when `go_ahead` is `on`). No PR unless also requested. Blocked gate → no push. |
+| **pr** | “create the PR”, “open a PR” | Commit if needed → push (after the go-ahead when `go_ahead` is `on`) → `gh pr create`. **Paste the outcome summary block into the PR body** so the gate record outlives the chat. Blocked gate → no push/PR. |
 | **hold** | “ready for review”, “gate”, “don’t push yet”; bare `/no-mistakes` / “run the gate” | No push, no PR. Summarize and wait. |
+
+**Go-ahead (`go_ahead`, default `off`).** Read it from this skill's config. With `off`,
+push and pr ship on green as before. With `on`, after the outcome summary, show
+`git diff --stat` (base...HEAD for a PR), then **stop and wait for an explicit
+go-ahead for this diff**. Saying “push” earlier chose the posture; it is not the
+go-ahead for a diff the user has not seen. A local commit is not gated, only code
+leaving the machine. `hold` already stops here. Record `Go-ahead: waiting | given | off`.
 
 When a ship or auto-fix step **executes** a delete/wipe/force/history rewrite, follow skill `destructive-actions` (permission should already be cleared by the early scan when predictable).
 
@@ -171,15 +236,20 @@ Auto-fix cycles: <used>/<max 5>
 Issues auto-fixed: <count>  (tests / style / review mechanical — brief list OK)
 Ask-you raised: <count>  (none | N — listed below)
 Destructive plan: none | Tier A (N) | waiting Tier B/C | cleared
-Diff review: subagent:<id> <model> files:<n> | parent-fallback | skipped-early-safety
-Violations: none | <one line + file, repeat>
+Diff review: subagent:<id> <model> files:<reviewed>/<changed> | parent-fallback | skipped-early-safety
+Second reviewer: B <model> (<n> attempt(s)) | none (<reason>) | skipped-early-safety
+Reviewer B: <its findings, each with its sure level, one line each> | none
+Violations: none | <label class what @ file -> fixed | open>, one line each
 Human review required: yes (<guard>) | no
 Intent: <one line>
+Criteria: <N> | <n> proven, <n> unproven - one line each: <#> <criterion> -> <proof> | UNPROVEN
 Checks:
   - build/test: pass | fail (detail)
+  - false-green: <n> new/changed tests, <n> failed on base, <n> false green, <n> not checked | n/a
   - style: pass | fixed | n/a
   - diff review: pass | N auto-fix | N ask-you | skipped-early-safety
 Ask-you: <none | short list>
+Go-ahead: off | waiting | given
 Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 ```
 
@@ -189,7 +259,7 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 |-------|---------|
 | **PASS** | Green with no auto-fixes needed |
 | **FIXED** | Green after one or more auto-fixes (still ship-eligible) |
-| **BLOCKED** | Red, ask-you pending, or hit the **5-cycle** auto-fix cap |
+| **BLOCKED** | Red, ask-you pending, a coverage gap left after the one follow-up, or hit the **5-cycle** auto-fix cap |
 | **BYPASSED** | User skipped the gate |
 | **Auto-fix cycles** | How many fix→re-check loops ran, out of **5**. Example: `2/5`. Cap hit → `5/5` and usually **BLOCKED** |
 | **Issues auto-fixed** | Count of distinct mechanical findings actually fixed this run (not cycles). Optional one-line examples: `3 (2 style, 1 test)` |
@@ -198,7 +268,11 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 | **Risk** | `low` / `medium` / `high` from stake (security, money, legal, public API, destructive), not from diff size. Default `low` unless the change's stake is higher |
 | **Security review** | `ran` only if a security reviewer actually ran. `n/a` when the diff does not touch security. `skipped` is the default while that review stays off |
 | **Diagrams** | `n/a` until diagram sync exists |
-| **Violations** | One line per finding with its file, or `none` |
+| **Violations** | Every finding that was not a no-op, from any step: label, class, what, where, and how it ended. The answer to "what did the gate catch?" |
+| **Criteria** | Step 1's acceptance criteria, each mapped to the test, output or manual check that proves it, or `UNPROVEN`. Any `UNPROVEN` is an ask-you: ship without that proof, or not. `(derived)` criteria say so |
+| **Second reviewer** | §5: model and attempts of the blind reviewer, or why none ran. Its findings go on `Reviewer B:`, unfiltered |
+| **false-green** | §3: counts from the base-code run of new and changed tests |
+| **Go-ahead** | `off` when config `go_ahead` is off; `waiting` / `given` when on |
 | **Human review required** | `yes` when Risk is high, a security-touched diff left Security review `skipped`, ask-you is pending, or Diff review is `parent-fallback`. Name the guard. Otherwise `no` |
 | **Diff review** | `subagent:<id> <model> files:<n>` when §5 ran (id is the Task id, or `none` if the tool returned no id). `parent-fallback` if Task was unavailable - do not pretend isolation happened. `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
 

@@ -9,6 +9,7 @@
         "machine/Test-DenyPolicy.ps1",
         "machine/Test-ClaudeHook.ps1",
         "machine/Test-SkillOverrides.ps1",
+        "machine/Test-NoMistakesSkill.ps1",
         "machine/lib/",
         "machine/link.ps1",
         "machine/rebuild.ps1",

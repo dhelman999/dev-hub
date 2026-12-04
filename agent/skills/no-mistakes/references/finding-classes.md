@@ -10,7 +10,7 @@ Mirror Kun’s gate split for the Cursor soft gate.
 
 ## auto-fix examples
 
-- Failing unit/integration tests caused by the change (and fixable in scope)
+- Failing unit/integration tests caused by the change, fixed in the **production code** (and fixable in scope). Never by editing the test - see Tests are the evidence
 - Java style: braces, indent, import order, unused imports, trailing whitespace
   (follow the repo's style skill or formatter if present)
 - Unused imports, obvious compile errors from the edit
@@ -26,8 +26,27 @@ Mirror Kun’s gate split for the Cursor soft gate.
 - Security: secrets in diff (passwords, API tokens, private keys), auth bypass, weakening validation
 - **Personal / identifying information (PII):** see below — never auto-fix by “just commit anyway”
 - “Is this the intended behavior?” / large refactors beyond the ask
+- Making a failing test pass by changing the test (see Tests are the evidence)
+- An acceptance criterion with no proof, or one the change does not deliver (`soft-gate.md` §1)
 - The smallest honest remedy would **grow the diff**: new abstraction, algorithm swap, migrating other call sites, “while we’re here” cleanup — even if that design is better
 - Risky git / mass delete: classify with skill `destructive-actions` (early scan). Tier B → ask-you style pause; Tier C → require `yes authorize permanent deletion` (not ordinary yes). Force push to default branch, repo delete, mass wipe are Tier C.
+
+## Tests are the evidence
+
+A test that fails after the change is reporting a regression until shown otherwise. The
+fix goes in the **production code**. Changing an existing test to make it pass - its
+expected value, fixture, tolerance, assertion or mock, or skipping, deleting or
+loosening it - is **ask-you**, never auto-fix, even when it is one line.
+
+Why: a green run made green by editing the check proves nothing, and models under
+pressure to pass do exactly this. Telling a model not to cheat barely works; giving it
+a legitimate exit does. When the code and a test disagree and you cannot tell which is
+right, stop and ask. Do not pick the answer that turns the run green.
+
+The ask-you names the test, the old and new expectation, and why the change makes the
+old one wrong. Approve only when the intent itself changes the behavior the test pins (a
+deliberate contract change). New tests, and tightening a weak one (False-green tests
+below), are not covered by this rule.
 
 ## Keep auto-fix on the reported instance
 
@@ -71,9 +90,9 @@ Agent-written tests fail most often by **passing no matter what the code does**.
 - Over-mocking the unit under test so the real code path never runs
 - Asserting implementation details (call order, internals) instead of the contract, so the test passes while behavior regresses
 - Skipped / disabled / empty tests added with the change
-- Test that still passes when the production change is reverted or the value is inverted
+- Test that still passes when the production change is reverted or the value is inverted (the §3 false-green run measures this; the reviewer reads for the rest)
 
-**Handling:** tightening a weak assertion is **auto-fix**. Deleting coverage, or a test that only passes because the contract itself is wrong, is **ask-you**. Cheapest proof: invert the expected value (or revert the production line) and confirm the test actually fails.
+**Handling:** tightening a weak assertion is **auto-fix**. Deleting coverage, or a test that only passes because the contract itself is wrong, is **ask-you**. The gate proves it by running every new or changed test against the base production code (`soft-gate.md` §3, false-green run); a test that passes there is a false green.
 
 ## Reinvented code (always scanned)
 

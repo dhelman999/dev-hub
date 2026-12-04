@@ -8,8 +8,11 @@
 #   run: default
 #   risk_default: low
 #   security_review: skipped
+#   go_ahead: off
 # run: default = gate on ship/push/PR unless the user says skip.
 # run: on-request = skip the gate unless they name no-mistakes or the gate.
+# go_ahead: off = push and PR ship on a green gate. on = stop after the outcome summary
+# and diffstat and ship only after an explicit human go-ahead for that diff.
 
 # grounding:
 #   report_level: low
