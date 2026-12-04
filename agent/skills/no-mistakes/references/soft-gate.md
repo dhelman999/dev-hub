@@ -253,7 +253,7 @@ Intent: <one line>
 Criteria: <N> | <n> proven, <n> unproven - one line each: <#> <criterion> -> <proof> | UNPROVEN
 Checks:
   - build/test: pass | fail (detail)
-  - false-green: <n> new/changed tests, <n> failed on base, <n> false green, <n> not checked | n/a
+  - false-green: <n> new/changed tests, <n> failed on base, <n> passed as expected, <n> false green, <n> not checked | n/a
   - style: pass | fixed | n/a
   - diff review: pass | N auto-fix | N ask-you | skipped-early-safety
 Ask-you: <none | short list>
