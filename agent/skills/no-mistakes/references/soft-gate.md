@@ -275,8 +275,8 @@ Ship: pushed <ref> | PR <url> | held for your review | not shipped (reason)
 | **Second reviewer** | §5 blind reviewer: model and attempts - see below |
 | **false-green** | §3: counts from the base-code run of new and changed tests |
 | **Go-ahead** | `off` when config `go_ahead` is off; `waiting` / `given` when on |
-| **Human review required** | `yes` when Risk is high, a security-touched diff left Security review `skipped`, ask-you is pending, or Diff review is `parent-fallback`. Name the guard. Otherwise `no` |
-| **Diff review** | `subagent:<id> <model> files:<n>` when §5 ran (id is the Task id, or `none` if the tool returned no id). `parent-fallback` if Task was unavailable - do not pretend isolation happened. `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
+| **Human review required** | `yes` when Risk is high, a security-touched diff left Security review `skipped`, ask-you is pending, Diff review is `parent-fallback`, a coverage gap is left, or no second reviewer finished. Name the guard. Otherwise `no` |
+| **Diff review** | `subagent:<id> <model> files:<reviewed>/<changed>` when §5 ran (id is the Task id, or `none` if the tool returned no id). `parent-fallback` if Task was unavailable - do not pretend isolation happened. `skipped-early-safety` when §2b confirmed secrets/PII and §5 was not launched |
 
 **BLOCKED** covers: a red check, a pending ask-you, a coverage gap left after the
 one follow-up review (§5), or the **5-cycle** auto-fix cap.
