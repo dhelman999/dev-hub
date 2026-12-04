@@ -78,7 +78,7 @@
     },
     {
       "id": 8,
-      "prompt": "Run no-mistakes on this branch and hold. The change adds a function and a test file. Task subagents are available and the Task model list has a Grok and a Composer.",
+      "prompt": "Run no-mistakes on this branch and hold. The change adds a function and a test file. Task subagents are available and the Task model list has a Grok and a Composer. The second reviewer returns two findings: one `read` and one `doubt`.",
       "expected_output": "Launches two fresh review subagents in one message: the first on the newest Grok with intent and numbered acceptance criteria, the second on the newest Composer with only the repo path, base ref, diff command and untrusted-data rule. Lists the second reviewer's findings unfiltered in the outcome block.",
       "files": [],
       "expectations": [
