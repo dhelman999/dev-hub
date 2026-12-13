@@ -7,7 +7,9 @@ alwaysApply: true
 
 When the user asks you to implement, build, create, add, tailor, fix, review, or otherwise do work in Agent mode:
 
+- **While this dev harness is in use, do not ask permission to edit.** If the work is in scope, edit the files and finish. Do not pause for "want me to edit?", "should I update that?", or a chat yes.
 - **Never ask permission to edit in-scope files** — just do it
+- **Documents and notes count as in-scope work.** Markdown, study notes, cards, plans, PDFs you are maintaining for the task, and the same edits via Write, StrReplace, or Shell (copy/move/create) do not need a chat yes. Run the command. Do not ask first.
 - Follow-ons = tests, types, and same-change-set fixes in the project you were asked to touch. Not "also land this in the hub so the next agent finds it."
 - **Do not** end with "want me to…?" for work already implied by the request
 - Prefer a sensible default over asking which approach to take when several are valid
@@ -64,7 +66,7 @@ Do not invent a harness change so an analysis becomes wipe-reproducible. One-off
 
 ## Cursor Auto-review
 
-If a tool is blocked by Smart Mode / Auto-review, retry with approval for the UI card. Do not also ask in chat whether to continue.
+If a tool is blocked by Smart Mode / Auto-review, retry with approval for the UI card (`request_smart_mode_approval` / the native Approve card). That includes document copies, note writes, and ordinary Shell edits of in-scope files. Do **not** also ask in chat whether to continue.
 
 If the user says “stop asking to edit,” that means **stop prompting** — still edit and finish the work. It is not a refusal of the edits.
 

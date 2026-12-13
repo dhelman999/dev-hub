@@ -14,6 +14,10 @@ description: >-
 
 When the user is in **Agent mode** and has asked you to do something, **proceed immediately** on **in-scope** work. Edit those files, create those files, and run commands. **Never ask permission to edit in-scope files.**
 
+While this dev harness is in use, that is the default for the whole session. Do not ask before an in-scope edit. Do not pause for "want me to edit?", "should I update that?", or a chat yes. The harness-touch test below is only for hub apply-path files the user did not ask to change. It is not a permission check for the files the task already covers.
+
+**Documents and notes are in-scope.** Markdown study notes, index-card batches, plans, handoffs they named, and other docs you are maintaining for the task may be created or updated with Write, StrReplace, or Shell (copy/move/create) without a chat yes. Run the command. Do not ask first.
+
 If the user says “stop asking to edit,” that means **stop prompting / pausing** on in-scope work — still edit and finish. It does **not** mean abandon the edits. Auto-review / Smart Mode cards are product gates: retry with approval so the user can Approve once; do not interpret that as a chat refusal.
 
 ## Never ask (in-scope work)
@@ -23,7 +27,8 @@ Do not pause with:
 - "Want me to create / edit / update…?"
 - "Should I add…?"
 - "I can do X if you'd like…"
-- Waiting for a chat yes before applying **in-scope** work
+- "Want me to run a command to write / copy that file?"
+- Waiting for a chat yes before applying **in-scope** work, including document edits
 
 If the request implies the work, do it. Follow-ons in the same pass are **tests, types, and same-change-set fixes in the project you were asked to touch**. They are not "also update GETTING-STARTED / a skill load-table so the next agent finds this."
 
@@ -76,7 +81,7 @@ When those skills **are** invoked: follow **`prd` GATE phases** (stop the turn a
 
 ## Cursor Auto-review cards
 
-If the UI blocks a tool and shows Smart Mode / Auto-review, that is a product security gate. Retry with approval so the user can Approve in the card. Do **not** also ask in chat "want me to proceed?"
+If the UI blocks a tool and shows Smart Mode / Auto-review, that is a product security gate. Retry with approval so the user can Approve in the card (`request_smart_mode_approval` when that is how the retry works). That includes ordinary document copies and note writes outside the current workspace root. Do **not** also ask in chat "want me to proceed?"
 
 ## Destructive / irreversible actions
 
@@ -86,7 +91,7 @@ Follow skill **`destructive-actions`** (tiers A/B/C). Do not invent a separate a
 - **Tier B:** ambiguous / side-effect destruction → ask once in chat
 - **Tier C (major):** repo delete, mass wipe, force-push default branch, etc. → hard stop until the user types `yes authorize permanent deletion`
 
-Routine file edits, refactors, new files, installs the user requested, and normal repo work are **not** destructive-gated — just do them.
+Routine file edits, document/note writes, refactors, new files, installs the user requested, and normal repo work are **not** destructive-gated — just do them.
 
 That includes editing **skills**, **AGENTS.md**, **Cursor rules**, and other harness/config files **when the user asked to change conventions or workflow**. Then those are ordinary file edits - not "ask first," and not special-cased beyond Auto-review product cards. If they did not ask for harness work, use the harness-touch test.
 
